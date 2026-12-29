@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.4</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.6</title><style>
 #menu7 .groups38 .lock39{display:block;border-top:1px solid #d7e3ef;padding-top:7px;margin:0}#menu7 .groups38 .lock39 button{text-align:center!important;background:#fff1ef;color:#972e29;border:1px solid #f0c8c5;border-radius:10px}
 dialog:has(#schedule39){width:min(880px,95vw)!important;max-width:96vw!important}#schedule39{color:#162e54;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#schedule39 select{width:100%;margin-top:6px}#schedule39 label{font-size:15px;font-weight:700}.rounds39{display:flex;gap:12px;overflow:auto;max-height:52dvh;padding:0 2px 12px;scroll-snap-type:x proximity}.rounds39 section{flex:1 0 232px;scroll-snap-align:start}.rounds39 h3{position:sticky;top:0;background:#18385f;color:white;font-size:16px;margin:0;padding:9px 14px;border-radius:10px}.rounds39 article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px;background:#f6f9ff;border:1px solid #d9e5f3;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}.rounds39 em{font:700 13px system-ui;color:#586987}.rounds39 b,.rounds39 em{text-align:right}.rounds39 .winner,.rounds39 .past{color:#06745b;font-weight:800}.rounds39 .next{color:#ac4b03}
 button.sound39{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;font:750 14px system-ui;padding:6px 12px;min-height:36px;color:#385070;background:#eef3f9;border:1px solid #b8c9db;white-space:nowrap;box-shadow:none}button.sound39[aria-pressed=true]{background:#d9f8eb;color:#075b4a;border-color:#6dcaad}.sound39:focus-visible,.arena16 input:focus-visible{outline:3px solid #ffcb43;outline-offset:2px}.strip16{flex-wrap:wrap;gap:5px 9px}
@@ -1556,7 +1556,7 @@ document.addEventListener('click',e=>{const d=$('#user303');if(d&&!d.contains(e.
 function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
- $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.4</strong></button>
+ $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.6</strong></button>
  <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
  ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
@@ -3486,6 +3486,8 @@ async function users40(offset=0){
  const syncTime=response=>{if(response.now)offset=response.now-Date.now();return response}
  function expire(){
   clearTimeout(expiry)
+  clearTimeout(renewTimer)
+  if(p&&p.until-Date.now()>300000)renewTimer=setTimeout(()=>restore46(true),p.until-Date.now()-240000)
   if(p)expiry=setTimeout(()=>{if(admin12)return clearOwner21();logout();navigation()},Math.max(0,p.until-Date.now()))
  }
  const historyKey=()=> 'mdgc:results303:'+p.id
@@ -3509,23 +3511,24 @@ async function users40(offset=0){
   return '<details id="menu7"><summary><b style="max-width:9em;overflow:hidden;text-overflow:ellipsis">'+name+'</b> · '+(owner?'管理者':'玩家')+' ▾</summary><div>'+content+'</div></details>'
  }
  function logout(){
+  clearTimeout(renewTimer)
   if(p)request('exit30').catch(()=>{})
-  try{sessionStorage.removeItem('mdgc.player304')}catch{}
+  try{if(localStorage.getItem(key46)===p?.token)localStorage.removeItem(key46);sessionStorage.removeItem('mdgc.player304')}catch{}
   p=state=null;epoch++;expire();panel?.close()
  }
- async function manage(){
+ async function manage(restored){
   if(p?.role!=='admin')return
-  if(!p.ticket)throw Error('請重新登入')
+  if(!restored&&!p.ticket)throw Error('請重新登入')
   const session=p
-  const auth=await request('manage303',{ticket:p.ticket})
+  const auth=restored||await request('manage303',{ticket:p.ticket,persist:true})
   delete session.ticket
   const data=await adminPost21({op:'read21',token:auth.token})
   if(!p||p!==session||p.until<=Date.now())return
-  epoch++;const lobby=!loginOnly;if(!lobby)panel.close()
+  epoch++;const lobby=!loginOnly;if(!lobby)panel?.close()
   rounds26.clear();wins25.clear();admin12=auth;private21=data;verified14=enabled9=true;access8='session';expires8=auth.until
   clearTimeout(expiry12);expiry12=setTimeout(clearOwner21,Math.max(0,auth.until-Date.now()))
   load21(structuredClone(data));enter21(3);restore21()
-  if(!lobby&&$('#menu7'))$('#menu7').open=true
+  if(!restored&&!lobby&&$('#menu7'))$('#menu7').open=true
   replayOwner21().catch(console.warn)
  }
  function fight(r,me){
@@ -3738,7 +3741,7 @@ async function users40(offset=0){
    #arena30 .foot306 button,#arena30 .power306 button{padding:7px}
    #arena30 .spent306 span{width:calc((100% - 20px)/6);min-width:0}
   }
-  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.4</small><h2 id="title30">連線大廳</h2></div><button type="button" data-act="back" hidden>返回大廳</button>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
+  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.6</small><h2 id="title30">連線大廳</h2></div><button type="button" data-act="back" hidden>返回大廳</button>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
   document.body.append(panel)
   panel.oncancel=e=>{if(e.target===panel&&panel.classList.contains('in306'))e.preventDefault()}
   panel.onclose=()=>{clearTimeout(timer);clearInterval(clock)}
@@ -3750,10 +3753,10 @@ async function users40(offset=0){
  }
  function schedule(){
   clearTimeout(timer)
-  if(!panel.open||document.hidden||screen!=='lobby'||!p||busy||reading)return
+  if(globalThis.navigator?.onLine===false||!panel.open||document.hidden||screen!=='lobby'||!p||busy||reading)return
   const r=state?.mine,b=r?.battle,i=r?.seats.findIndex(s=>s.me)
   const waiting=b?.phase==='pick'?b.locked[i]:b?.phase==='energy'?(b.blind?b.confirmed[i]:b.turn!==i):false
-  const ms=!r?6000:i<0?1550:waiting?450:b?.phase==='end'?2800:b?.phase==='result'?1000:b?2400:r.count===2?780:1750
+  const ms=!r?5000:i<0?2150:waiting?500:b?.phase==='end'?5000:b?.phase==='result'?1000:b?2400:r.count===2?780:1750
   timer=setTimeout(poll,ms+Math.random()*130)
  }
  const request=(op,fields={})=>adminPost21({op,token:p?.token,nonce:crypto.randomUUID(),at:Date.now(),...fields})
@@ -3766,10 +3769,14 @@ async function users40(offset=0){
   const tag=epoch
   reading=true
   try{
-   const next=await request('browse30',{rev:state?.rev})
+   const room=state?.mine,b=room?.battle
+   const next=await request('browse30',{rev:state?.rev,compact:true,room:room?.code,game:b?.game,seen:b?.log?.length,first:b?.log?.[0]})
+   if(tag!==epoch)return
+   if(next.skip)next.mine.battle.log=b.log.slice(0,next.skip).concat(next.mine.battle.log)
+   if(!next.list)say('')
    if(tag===epoch&&next.list){
     say('')
-    const same=state?.mine&&state.mine.version===next.mine?.version
+    const same=state?.mine&&state.mine.code===next.mine?.code&&state.mine.version===next.mine?.version
     const prev=state?.mine,blindInput=prev?.battle?.blind&&next.mine?.battle?.blind&&prev.code===next.mine.code&&prev.battle.game===next.mine.battle.game&&$t('#power303')
     state=syncTime(next)
     const mine=next.mine,side=mine?.seats.findIndex(seat=>seat.me)
@@ -3812,7 +3819,7 @@ async function users40(offset=0){
   throw Error(keep?'連線中斷，下次登入時將補送。':'無法確認操作結果，請返回大廳核對房間。')
  }
  function lock(v){
-  busy=v
+  busy=v;panel.setAttribute('aria-busy',String(v))
   for(const b of panel.querySelectorAll('button:not([data-act=dismiss])'))b.disabled=v
  }
  async function loginPage(){
@@ -3836,7 +3843,7 @@ async function users40(offset=0){
   const flight=showSky21('正在載入訓練家資料…')
   try{
    if(!result.code)throw Error('登入取消')
-   p=await request('playerLogin30',{origin:location.origin,code:result.code})
+   p=await request('playerLogin30',{persist:true,origin:location.origin,code:result.code})
    expire()
    savePlayer304()
    let queued=[]
@@ -4012,22 +4019,54 @@ async function users40(offset=0){
   if(act)return handle(act)
   render();withSky42('正在載入連線大廳…',poll)
  }
+ const key46='mdgc.session46'
+ let renewTimer,restoring=false
  function savePlayer304(){
-  try{
-   if(p?.role==='player')sessionStorage.setItem('mdgc.player304',JSON.stringify(p))
-   else sessionStorage.removeItem('mdgc.player304')
-  }catch{}
+  try{if(p)localStorage.setItem(key46,p.token)}catch{}
  }
- open.resume=async()=>{
+ async function restore46(renew=false){
+  if(restoring||(!renew&&(p||admin12||panel?.open)))return
+  let token
   try{
-   const user=JSON.parse(sessionStorage.getItem('mdgc.player304')||'null')
-   if(!user||user.role!=='player'||user.until<=Date.now()||p||panel?.open)return
-   const view=await request('browse30',{token:user.token})
-   if(!p&&!panel?.open&&!admin12&&user.until>Date.now()){
-    state=syncTime(view);p=user;expire();navigation()
+   token=localStorage.getItem(key46)
+   if(!token||renew&&token!==p?.token)return
+   restoring=true
+   const {user,auth,view}=await request('resume46',{token,renew})
+   if(localStorage.getItem(key46)!==token||(!renew&&(p||panel?.open)))return
+   if(renew){
+    if(p?.token!==token)return
+    p.until=user.until
+    if(admin12&&auth){
+     admin12=auth;expires8=auth.until
+     clearTimeout(expiry12);expiry12=setTimeout(clearOwner21,Math.max(0,auth.until-Date.now()))
+    }
+    expire();return
    }
-  }catch(e){if(e.code==='FORBIDDEN')try{sessionStorage.removeItem('mdgc.player304')}catch{}}
+   p={...user,token};state=syncTime(view);expire()
+   loginOnly=true
+   if(auth)await manage(auth)
+   else navigation()
+   if(p&&state?.mine&&(!panel||!panel.open))open()
+  }catch(e){
+   if(e.code==='FORBIDDEN'){
+    if(localStorage.getItem(key46)===token)localStorage.removeItem(key46)
+    if(p?.token===token){if(admin12)clearOwner21();else{logout();navigation()}}
+   }else{
+    if(!renew&&p?.token===token&&!admin12){p=state=null;expire()}
+    if(navigator.onLine)renewTimer=setTimeout(()=>restore46(renew),30000)
+   }
+  }finally{restoring=false}
  }
+ open.resume=()=>restore46()
+ globalThis.addEventListener?.('storage',e=>{
+  if(e.key!==key46)return
+  if(p&&p.token!==e.newValue){
+   if(admin12)clearOwner21()
+   else{logout();navigation()}
+  }
+  if(e.newValue&&!p)open.resume()
+ })
+ globalThis.addEventListener?.('online',()=>{if(!p)open.resume();else if(panel?.open)poll()})
  open.logout=logout
  open.account=account
  return open
@@ -4311,7 +4350,7 @@ function logout303(){
  dlg.close();if(game)navigation();else refresh21(3)
 }
 function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
-document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.4 · <span id="bar21">載入中…</span></div>')
+document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.6 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','訪客紀錄','模擬傷害','貢獻排行']
 let group34=0,mask30=1,elapsed30=0,mark30=document.hidden?null:performance.now(),start30=Date.now()
