@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.2</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.3</title><style>
 #menu7 .groups38 .lock39{display:block;border-top:1px solid #d7e3ef;padding-top:7px;margin:0}#menu7 .groups38 .lock39 button{text-align:center!important;background:#fff1ef;color:#972e29;border:1px solid #f0c8c5;border-radius:10px}
 dialog:has(#schedule39){width:min(880px,95vw)!important;max-width:96vw!important}#schedule39{color:#162e54;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#schedule39 select{width:100%;margin-top:6px}#schedule39 label{font-size:15px;font-weight:700}.rounds39{display:flex;gap:12px;overflow:auto;max-height:52dvh;padding:0 2px 12px;scroll-snap-type:x proximity}.rounds39 section{flex:1 0 232px;scroll-snap-align:start}.rounds39 h3{position:sticky;top:0;background:#18385f;color:white;font-size:16px;margin:0;padding:9px 14px;border-radius:10px}.rounds39 article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px;background:#f6f9ff;border:1px solid #d9e5f3;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}.rounds39 em{font:700 13px system-ui;color:#586987}.rounds39 b,.rounds39 em{text-align:right}.rounds39 .winner,.rounds39 .past{color:#06745b;font-weight:800}.rounds39 .next{color:#ac4b03}
 button.sound39{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;font:750 14px system-ui;padding:6px 12px;min-height:36px;color:#385070;background:#eef3f9;border:1px solid #b8c9db;white-space:nowrap;box-shadow:none}button.sound39[aria-pressed=true]{background:#d9f8eb;color:#075b4a;border-color:#6dcaad}.sound39:focus-visible,.arena16 input:focus-visible{outline:3px solid #ffcb43;outline-offset:2px}.strip16{flex-wrap:wrap;gap:5px 9px}
@@ -1553,7 +1553,7 @@ document.addEventListener('click',e=>{const d=$('#user303');if(d&&!d.contains(e.
 function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
- $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.2</strong></button>
+ $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.3</strong></button>
  <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
  ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
@@ -3531,58 +3531,89 @@ async function users40(offset=0){
   const art=id=>roster.has(id)?pic(roster.get(id),true):'<small>'+esc(id)+'</small>'
   const mon=id=>esc(roster.get(id)?.n||id)
   const end=b.phase==='end',pick=b.phase==='pick',line=b.log[round]
-  const header='<div class="flex30 box30"><div class="grow30">'+roomName(r)+'<small>房間 '+r.code+' · '+settings(r)+'</small><h3>第 '+b.game+' 戰　'+(pick?'選擇陣容':'第 '+(round+1)+' 回合')+'</h3></div><strong>局數　'+b.wins.join(' : ')+'</strong></div>'
+  const header='<div class="head306"><div>'+roomName(r)+'<small>房號 '+r.code+' · 第 '+b.game+' 戰</small></div><h2 id="round306" aria-live="polite">'+(pick?'選擇陣容':'第 '+(round+1)+' 回合')+'</h2><div><small>勝局</small><strong>'+b.wins.join(' : ')+'</strong></div></div>'
   const quit=btn30('認輸','resign','danger30')
-  if(me<0&&pick){body.innerHTML=header+'<p>雙方選擇陣容中，確認出手後揭牌。</p>'+btn30('離開觀賽','unwatch');return}
+  const footer=(center,edge)=>'<div class="foot306"><div>'+center+'</div><div>'+edge+'</div></div>'
+  if(me<0&&pick){body.innerHTML=header+'<p>雙方選擇陣容中，確認出手後揭牌。</p>'+footer('',btn30('離開觀賽','unwatch'));return}
   if(pick){
-   const tag=[p.id,r.code,b.game,r.version].join('/')
-   if(draftKey!==tag){if(draftKey.split('/').slice(0,3).join('/')!==tag.split('/').slice(0,3).join('/'))draft=[];draftKey=tag}
-   const locked=b.locked[me]
-   body.innerHTML=header+'<p>依出場順序選滿 '+(r.size||3)+' 張不同卡牌。雙方確認出手後揭牌。<br>'+name(1-me)+' · '+(b.locked[1-me]?'已鎖定':'選擇中')+'</p><div id="team303" class="team303"></div>'+
-    (locked?'<p>陣容已鎖定，等待對方。</p>':'<label>搜尋編號或名稱<input id="find303" autocomplete="off" placeholder="輸入編號，空格分隔可批次加入"></label><p class="choose305"><select id="choices303" aria-label="選擇寶可夢"></select>'+btn30('加入陣容','addCard')+'</p><div class="flex30">'+btn30('鎖定陣容','team','primary30')+'</div>')+'<p>'+quit+'</p>'
+   const tag=[p.id,r.code,b.game].join('/')
+   if(draftKey!==tag){draft=[];draftKey=tag}
+   const locked=b.locked[me],size=r.size||3
+   body.innerHTML=header+'<p class="hint306">'+(locked?'已鎖定陣容，等待對方。':'點擊卡框指派或更換寶可夢，鎖定後無法修改。')+'<br>'+name(1-me)+' · <span id="opponent306">'+(b.locked[1-me]?'已鎖定':'選擇中')+'</span></p><div id="team303" class="team303"></div>'+
+    footer(locked?'':btn30('鎖定陣容','team','primary30'),quit)+
+    '<dialog id="picker306" aria-labelledby="pickTitle306"><h2 id="pickTitle306"></h2><label>搜尋編號或名稱<input id="find303" autocomplete="off" placeholder="輸入編號，空格分隔可批次加入"></label><p class="choose305"><select id="choices303" aria-label="選擇寶可夢"></select>'+btn30('加入陣容','addCard','primary30')+'</p><small id="pickError306" aria-live="polite"></small><div class="flex30">'+btn30('移除此卡','clearSlot','danger30')+btn30('取消','cancelSlot')+'</div></dialog>'
    function paint(){
-    $t('#team303').innerHTML=Array.from({length:r.size||3},(_,j)=>{
+    $t('#team303').style.setProperty('--slots',Math.min(3,size))
+    $t('#team303').innerHTML=Array.from({length:size},(_,j)=>{
      const id=(b.teams[me]||draft)[j]
-     return '<div><small>第 '+(j+1)+' 回合</small>'+(id?art(id)+'<b>'+mon(id)+'</b>'+(locked?'':btn30('移除','drop'+j)):'<span>＋</span>')+'</div>'
+     const content='<small>第 '+(j+1)+' 回合</small>'+(id?art(id)+'<b>'+mon(id)+'</b>':'<span class="plus306">＋</span><b>指派寶可夢</b>')
+     return locked?'<div>'+content+'</div>':btn30(content,'slot'+j,'slot306')
     }).join('')
    }
    paint()
    if(locked)return
-   const choices=()=>{
-    const q=cardKey($t('#find303').value)
-    $t('#choices303').innerHTML=options([...roster].filter(([id,m])=>!draft.includes(id)&&(id.includes(q)||m.n.toLowerCase().includes(q))).slice(0,80).map(([id,m])=>[id,id+' · '+m.n+' · HP '+m.h]),'')
+   const picker=$t('#picker306'),field=$t('#find303'),list=$t('#choices303'),error=$t('#pickError306')
+   let slot=0
+   const available=id=>!draft.some((v,i)=>i!==slot&&v===id)
+   function choices(){
+    const q=cardKey(field.value)
+    error.textContent=''
+    const found=[]
+    for(const [id,m] of roster){
+     if(available(id)&&(!q||id.includes(q)||m.n.toLowerCase().includes(q)))found.push([id,id+' · '+m.n+' · HP '+m.h])
+     if(found.length===80)break
+    }
+    const exact=q||draft[slot]
+    if(exact&&roster.has(exact)&&available(exact)&&!found.some(([id])=>id===exact))found.unshift([exact,exact+' · '+roster.get(exact).n])
+    list.innerHTML=options(found,exact)
    }
-   $t('#find303').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();handle('addCard')}};$t('#find303').oninput=choices;choices()
+   field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();handle('addCard')}}
+   field.oninput=choices
    panel.choose303=act=>{
-    if(act==='addCard'){
-     const field=$t('#find303'),ids=field.value.normalize('NFKC').trim().split(/[，,、\s]+/).map(cardKey)
-     if(ids.length>1){
-      const all=draft.concat(ids)
-      if(all.length>(r.size||3)||new Set(all).size!==all.length||!ids.every(id=>roster.has(id)))return say('請核對卡牌編號、重複項目及張數。')
-      draft=all;field.value='';say('');paint();choices();return
+    if(act.startsWith('slot')){
+     slot=Number(act.slice(4))
+     $t('#pickTitle306').textContent='第 '+(slot+1)+' 回合 · '+(draft[slot]?'更換寶可夢':'指派寶可夢')
+     $t('[data-act=clearSlot]').hidden=!draft[slot]
+     field.value='';choices();picker.showModal();field.focus();return
+    }
+    if(!picker.open)return
+    if(act==='cancelSlot'){picker.close();return}
+    if(act==='clearSlot')draft[slot]=null
+    else{
+     const ids=field.value.normalize('NFKC').trim().split(/[，,、\s]+/).map(cardKey)
+     if(ids.length===1){
+      if(roster.has(ids[0])&&!available(ids[0])){error.textContent='這張卡已在其他回合。';return}
+      ids[0]=list.value
      }
-     const id=roster.has(ids[0])&&!draft.includes(ids[0])?ids[0]:$t('#choices303').value
-     if(!id||draft.length===(r.size||3))return say('請先移除一張卡或重新搜尋。')
-     draft.push(id);field.value='';field.focus()
-    }else draft.splice(+act.slice(-1),1)
-    say('');paint();choices()
+     const slots=[slot,...Array.from({length:size},(_,i)=>i).filter(i=>i!==slot&&!draft[i])]
+     if(ids.length>slots.length||new Set(ids).size!==ids.length||!ids.every(id=>roster.has(id)&&available(id))){
+      error.textContent='請確認編號、重複卡牌及可用空位。';return
+     }
+     ids.forEach((id,i)=>draft[slots[i]]=id)
+    }
+    picker.close();say('');paint();$t('[data-act=slot'+slot+']').focus()
    }
    return
   }
-  const stage=b.blind||b.teams.every(Boolean)?'<div class="arena303 '+(line?'impact303':'')+'">'+r.seats.map((s,j)=>{
-   if(b.blind&&!b.teams[j])return '<div><small>'+name(j)+'</small><div class="hidden305">?</div><b data-seat="'+j+'">'+(b.confirmed[j]?'已確認':'盲出中')+'</b></div>'
-   const id=b.teams[j][round]
-   return '<div style="filter:'+(end&&b.winner>=0&&j!==b.winner?'grayscale(1)':'none')+'"><small>'+name(j)+'</small>'+art(id)+'<strong>'+mon(id)+'</strong><small>投入 '+(b.energy[j]??'—')+' · 剩餘 '+b.left[j]+'</small>'+(line?'<b>HP '+line.hp[j]+'　傷害 '+line.hits[j]+'</b>':'')+'</div>'
-  }).join('')+'</div>':''
-  const scores='<div class="box30"><small>本戰累計剩餘 HP</small><div class="flex30"><b class="grow30">'+name(0)+'　'+b.scores[0]+'</b><b>'+b.scores[1]+'　'+name(1)+'</b></div>'+b.log.map((l,i)=>'<small>第 '+(i+1)+' 回合　'+l.hp.join(' : ')+'</small>').join('')+'</div>'
-  let controls=''
+  const canAct=me>=0&&b.phase==='energy'&&(b.blind?!b.confirmed[me]:b.turn===me)
+  const active=b.blind?b.confirmed.findIndex((v,i)=>!v&&b.confirmed[1-i]):b.turn
+  const turn=()=>b.blind&&active<0?'雙方盲出':(active===me?'輪到你':name(active))+'出手'
+  const middle=end?'對戰結束':line?(me<0?'等待下一回合':btn30(round===(r.size||3)-1?'下一戰選角':'進入下一回合','next','primary30')):
+   '<strong class="turn306" aria-live="polite"><span>'+(active<0?'↔':active===0?'←':'→')+'</span>'+turn()+'</strong><b id="time303"></b>'
+  const side=j=>{
+   const hidden=b.blind&&!b.teams[j],id=b.teams[j]?.[round]
+   const content=hidden?'<div class="hidden305">?</div><b data-seat="'+j+'">'+(b.confirmed[j]?'已確認':'盲出中')+'</b>':id?art(id)+'<strong>'+mon(id)+'</strong><small>投入 '+(b.energy[j]??'—')+' · 剩餘 '+b.left[j]+'</small>'+(line?'<b>HP '+line.hp[j]+'　傷害 '+line.hits[j]+'</b>':''):''
+   const hp=b.hpMax?'<small>HP '+b.hpNow[j]+' / '+b.hpMax[j]+'</small><progress value="'+b.hpNow[j]+'" max="'+b.hpMax[j]+'"></progress>':''
+   return '<div class="side306 '+(end&&b.winner>=0&&j!==b.winner?'lost306':'')+'"><strong>'+name(j)+'</strong>'+hp+content+'</div>'
+  }
+  const stage='<div class="arena303 '+(line?'impact303':'')+'">'+side(0)+'<section class="mid306">'+middle+'</section>'+side(1)+'</div>'
+  const used=j=>'<div><small>已派出 · '+b.scores[j]+' HP</small><div class="spent306">'+(b.teams[j]?.slice(0,b.log.length).map((id,i)=>'<span title="第 '+(i+1)+' 回合 · '+mon(id)+' · HP '+b.log[i].hp[j]+'">'+art(id)+'</span>').join('')||'—')+'</div></div>'
+  const scores='<div class="history306">'+used(0)+used(1)+'</div>'+(b.log.length?'<details><summary>回合紀錄</summary>'+b.log.map((l,i)=>'<small>第 '+(i+1)+' 回合　'+l.hp.join(' : ')+'</small>').join('')+'</details>':'')
   if(end&&me>=0)remember(r,me)
-  if(end)controls='<h2>'+(b.winner<0?'平手':name(b.winner)+' 勝利')+'</h2><p>'+(b.resigned!=null?'對戰因認輸結束':'系列賽結束')+'</p>'+(me===0?btn30('再戰一場','reset','primary30')+' '+btn30('解散房間','close'):btn30('離開房間','leave'))
-  else if(b.phase==='result')controls=btn30(round===(r.size||3)-1?'下一戰選角':'進入下一回合','next','primary30')+' '+quit
-  else controls='<h3>'+(b.blind?'首回合 · 同時盲出':name(b.turn)+' 出手')+'　<span id="time303"></span></h3>'+((b.blind?!b.confirmed[me]:b.turn===me)&&me>=0?'<label>行動能量（0～'+b.left[me]+'）<input id="power303" type="number" inputmode="numeric" min="0" max="'+b.left[me]+'" step="1"></label><p id="preview303">'+(b.blind?'雙方確認後同步揭牌攻擊':'輸入能量預估傷害')+'</p>'+btn30('確認出手','energy','primary30')+' ':'<p>等待對方確認出手…</p>')+quit
-  if(me<0)controls=(end?'<h2>'+(b.winner<0?'平手':name(b.winner)+' 勝利')+'</h2>':b.phase==='energy'?'<p>'+(b.blind?'首回合盲出中':name(b.turn)+' 出手中')+'</p>':'等待下一回合')+btn30('離開觀賽','unwatch')
-  const hp=b.hpMax?'<div class="cols30">'+b.hpMax.map((max,i)=>'<label>'+name(i)+'　HP '+b.hpNow[i]+' / '+max+'<progress style="display:block;width:100%;accent-color:'+(i?'#ffa365':'#54eec9')+'" value="'+b.hpNow[i]+'" max="'+max+'"></progress></label>').join('')+'</div>':''
-  body.innerHTML=header+hp+stage+scores+'<div style="text-align:center">'+controls+'</div>'
+  const controls=end?'<h2>'+(b.winner<0?'平手':name(b.winner)+' 勝利')+'</h2><small>'+(b.resigned!=null?'對戰因認輸結束':'系列賽結束')+'</small>':canAct?
+   '<div class="power306"><label for="power303">行動能量</label><input id="power303" type="number" inputmode="numeric" min="0" max="'+b.left[me]+'" step="1" aria-describedby="limit306"><b id="limit306">上限 '+b.left[me]+'</b>'+btn30('確認出手','energy','primary30')+'</div><small id="preview303">'+(b.blind?'雙方確認後同步揭牌攻擊':'輸入能量預估傷害')+'</small>':!end&&!line&&me>=0?'等待對方確認出手…':''
+  const edge=me<0?btn30('離開觀賽','unwatch'):!end?quit:me===0?btn30('解散房間','close','danger30'):btn30('離開房間','leave')
+  body.innerHTML=header+stage+'<div class="controls306">'+controls+'</div>'+scores+footer(end&&me===0?btn30('再來一場','reset','primary30'):'',edge)
   const power=$t('#power303')
   if(power){
    power.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();handle('energy')}}
@@ -3641,8 +3672,59 @@ async function users40(offset=0){
    @keyframes shine305{from{transform:translateX(-110%)}65%,to{transform:translateX(110%)}}
   }
   @media(prefers-reduced-motion:no-preference){#arena30 .impact303 img{animation:strike304 .48s ease-out} @keyframes strike304{30%{filter:brightness(2) drop-shadow(0 0 18px #8ff);transform:scale(1.08)}60%{transform:translateX(-4px)}}}
-  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.2</small><h2 id="title30">連線大廳</h2></div>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
+  #arena30.in306{width:min(854px,97vw);padding:clamp(10px,2.2vw,22px);max-height:96dvh}
+  #arena30.in306>.flex30{display:none}
+  #arena30 .head306{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #85d9ff35}
+  #arena30 .head306>div:last-child{text-align:right;font-size:18px}
+  #arena30 .head306 small{font-size:12px}
+  #arena30 .head306 .room305{font-size:clamp(15px,2.5vw,20px);margin:0}
+  #arena30 #round306{font-size:clamp(19px,3vw,28px);color:#ffdf83;letter-spacing:.04em;text-shadow:0 0 18px #f9ac3566}
+  #arena30 .hint306,#arena30 .controls306{text-align:center}
+  #arena30 .team303{grid-template-columns:repeat(var(--slots),minmax(0,1fr))}
+  #arena30 button.slot306{display:grid;align-content:center;justify-items:center;min-height:clamp(138px,22vh,212px);border:1px dashed #6da9cc;overflow-wrap:anywhere;padding:8px 3px;background:linear-gradient(#193e5a,#102137)}
+  #arena30 button.slot306:hover,#arena30 button.slot306:focus-visible{background:#16526a;border-color:#76ffda}
+  #arena30 .plus306{font-size:34px;color:#78f5d2}
+  #arena30 #picker306{background:#10263e;color:white;border:1px solid #5992ac;width:min(460px,93vw);padding:18px;margin:auto;max-height:90dvh}
+  #arena30 #picker306::backdrop{background:#0009;backdrop-filter:blur(4px)}
+  #arena30 #picker306 label{margin-top:12px}
+  #arena30 #pickError306{color:#ffd994;margin:8px 0}
+  #arena30 #picker306 .flex30{justify-content:flex-end}
+  #arena30 .arena303{grid-template-columns:minmax(0,1fr) clamp(88px,18vw,168px) minmax(0,1fr);gap:clamp(4px,1vw,12px)}
+  #arena30 .arena303 .side306{min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;gap:3px}
+  #arena30 .arena303 .side306:last-child{background:linear-gradient(220deg,#692d4b,#161c33);border-color:#a65b74}
+  #arena30 .side306 progress{width:82%;height:9px;accent-color:#6cf1cd}
+  #arena30 .side306:last-child progress{accent-color:#ffa365}
+  #arena30 .lost306{filter:grayscale(1)}
+  #arena30 .mid306{align-self:center;display:grid;text-align:center;justify-items:center;overflow-wrap:anywhere;font-size:clamp(14px,2.4vw,20px);line-height:1.35;color:#ffe49a;font-weight:850}
+  #arena30 .turn306 span{display:block;font:900 clamp(32px,5vw,54px)/1 system-ui;color:#ffdc72;filter:drop-shadow(0 0 8px #ffbc4777)}
+  #arena30 .mid306 button{padding:10px 6px;font-size:clamp(14px,2vw,17px)}
+  #arena30 #time303{margin-top:8px;color:white;font-variant-numeric:tabular-nums}
+  #arena30 .power306{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  #arena30 #power303{width:88px;margin:0;text-align:center;font-weight:bold;font-size:18px}
+  #arena30 #limit306{color:#ffdf83}
+  #arena30 .history306{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;border-top:1px solid #ffffff20;padding-top:10px}
+  #arena30 .history306>div:last-child{text-align:right}
+  #arena30 .spent306{display:flex;gap:4px;filter:grayscale(1);opacity:.82;margin-top:5px;flex-wrap:wrap}
+  #arena30 .history306>div:last-child .spent306{justify-content:flex-end}
+  #arena30 .spent306 span{width:min(15%,43px);min-width:20px;overflow-wrap:anywhere}
+  #arena30 .spent306 img{width:100%;height:auto;display:block;border-radius:4px}
+  #arena30 .foot306{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px}
+  #arena30 .foot306>div:first-child{grid-column:2}
+  #arena30 .foot306>div:last-child{grid-column:3;justify-self:end}
+  #arena30 .foot306 .danger30{background:transparent;border-color:#c57e786b}
+  #arena30 details{font-size:13px;color:#bed6e6}
+  @media(max-width:520px){
+   #arena30.in306{font-size:13px}
+   #arena30 .arena303{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)}
+   #arena30 .side306 .hidden305{height:27vw}
+   #arena30 .power306{gap:6px}
+   #arena30 #power303{width:65px;padding:6px}
+   #arena30 .foot306 button,#arena30 .power306 button{padding:7px}
+   #arena30 .spent306 span{width:calc((100% - 20px)/6);min-width:0}
+  }
+  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.3</small><h2 id="title30">連線大廳</h2></div>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
   document.body.append(panel)
+  panel.oncancel=e=>{if(e.target===panel&&panel.classList.contains('in306'))e.preventDefault()}
   panel.onclose=()=>{clearTimeout(timer);clearInterval(clock)}
   panel.onclick=e=>{
    const b=e.target.closest('button[data-act]')
@@ -3674,15 +3756,18 @@ async function users40(offset=0){
     const same=state?.mine&&state.mine.version===next.mine?.version
     const prev=state?.mine,blindInput=prev?.battle?.blind&&next.mine?.battle?.blind&&prev.code===next.mine.code&&prev.battle.game===next.mine.battle.game&&$t('#power303')
     state=syncTime(next)
+    const mine=next.mine,side=mine?.seats.findIndex(seat=>seat.me)
+    if(prev?.battle?.phase==='pick'&&mine?.battle?.phase==='pick'&&prev.code===mine.code&&prev.battle.game===mine.battle.game&&side>=0&&!mine.battle.locked[side]&&$t('#opponent306')){
+     $t('#opponent306').textContent=mine.battle.locked[1-side]?'已鎖定':'選擇中'
+     return
+    }
     if(blindInput&&next.mine.seats.some((seat,i)=>seat.me&&!next.mine.battle.confirmed[i])){
+     const arrow=$t('.turn306')
+     if(arrow&&mine.battle.confirmed[1-side])arrow.innerHTML='<span>'+(side===0?'←':'→')+'</span>輪到你出手'
      for(const el of panel.querySelectorAll('[data-seat]'))el.textContent=next.mine.battle.confirmed[+el.dataset.seat]?'已確認':'盲出中'
      return
     }
-    if(!same&&screen==='lobby'){
-     const query=$t('#find303')?.value
-     render()
-     if(query&&$t('#find303')){$t('#find303').value=query;$t('#find303').oninput()}
-    }else if(same)for(const el of panel.querySelectorAll('small,p'))if(!el.children.length&&el.textContent.includes('觀賽 '))el.textContent=el.textContent.replace(/觀賽 [0-3]\/3/,'觀賽 '+next.mine.viewers+'/3')
+    if(!same&&screen==='lobby'){render()}else if(same)for(const el of panel.querySelectorAll('small,p'))if(!el.children.length&&el.textContent.includes('觀賽 '))el.textContent=el.textContent.replace(/觀賽 [0-3]\/3/,'觀賽 '+next.mine.viewers+'/3')
    }
   }catch(e){if(tag===epoch)fail(e)}
   finally{reading=false;schedule()}
@@ -3716,6 +3801,7 @@ async function users40(offset=0){
  }
  async function loginPage(){
   screen='login'
+  panel.classList.remove('in306');panel.setAttribute('aria-labelledby','title30')
   $t('#title30').textContent='訓練家登入'
   $t('#body30').innerHTML='<div class="box30"><h3>歡迎，訓練家</h3><p>登入後可管理個人資料、查看戰績及使用連線功能。</p>'+btn30('使用 Google 登入','google','primary30')+'</div>'
   const b=$t('[data-act=google]')
@@ -3778,6 +3864,9 @@ async function users40(offset=0){
   clearInterval(clock)
   $t('#title30').textContent=({edit:'個人資料',history:'個人戰績'})[screen]||'連線大廳'
   const body=$t('#body30'),r=state?.mine
+  const fighting=screen==='lobby'&&!!r?.battle
+  panel.classList.toggle('in306',fighting)
+  panel.setAttribute('aria-labelledby',fighting?'round306':'title30')
   const info='<div class="flex30 box30">'+face(p.avatar)+'<div class="grow30"><strong>'+esc(p.nickname)+'</strong><small>'+esc(p.title)+' · '+p.points+' 分</small></div></div>'
   if(screen==='history'){
    const rows=historyRows()
@@ -3820,7 +3909,7 @@ async function users40(offset=0){
    return
   }
   if(!p)return
-  if(act==='addCard'||act.startsWith('drop'))return panel.choose303(act)
+  if(['addCard','clearSlot','cancelSlot'].includes(act)||act.startsWith('slot'))return panel.choose303(act)
   if(act==='resign'&&!confirm('確定認輸並結束整場系列賽？'))return
   say('')
   if(['close','kick','leave'].includes(act)&&!confirm(({close:'確定要解散房間？',kick:'確定要移除挑戰者？',leave:'確定要離開房間？'})[act]))return
@@ -3858,7 +3947,7 @@ async function users40(offset=0){
      const r=state.mine
      action={op:act,code:r.code,version:r.version,value:!r.seats.find(s=>s.me)?.ready}
      if(act==='team'){
-      if(draft.length!==(r.size||3))throw Error('請選滿指定張數。')
+      if(draft.filter(Boolean).length!==(r.size||3))throw Error('請選滿指定張數。')
       action.team=draft.slice()
      }
      if(act==='energy'){
@@ -4205,7 +4294,7 @@ function logout303(){
  dlg.close();if(game)navigation();else refresh21(3)
 }
 function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
-document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.2 · <span id="bar21">載入中…</span></div>')
+document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.3 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','訪客紀錄','模擬傷害','貢獻排行']
 let group34=0,mask30=1,elapsed30=0,mark30=document.hidden?null:performance.now(),start30=Date.now()
