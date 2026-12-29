@@ -399,10 +399,10 @@ function edit(i=db.dex.length){
  const m=db.dex[i]||{t:'一般',u:'無'}
  const fields={id:'編號 (no)',n:'寶可夢',h:'血量 (HP)',t:'屬性一',u:'屬性二',s:'小招傷害',d:'大招傷害',c:'大招需能',o:'潛能招式傷害',k:'潛能招需能'}
  pop('圖鑑資料',(m.id?'<div class="center">'+pic(m,true)+indexed13(m)+'</div>':'')+
- (auth13()?'<p>圖片依 Drive 檔名配對。新增後請先等待同步，再按一鍵確立圖片關聯。</p>':'<p>請先連接 Google 帳號再儲存。</p>'+btn('前往 Google 授權','backupDialog()'))+
+ (auth13()?'<p>編號可修改。儲存時依完整檔名編號配對卡面與原圖，既有戰績不變。</p>':'<p>請先連接 Google 帳號再儲存。</p>'+btn('前往 Google 授權','backupDialog()'))+
  '<form id="df"><div class="grid">'+Object.entries(fields).map(([k,v])=>'<label>'+v+
  (k==='t'||k==='u'?'<select name="'+k+'">'+opt(T,T.indexOf(m[k]))+'</select>':'<input name="'+k+'" '+
- (k==='img'?'type="file" accept="image/*"':('hsdcok'.includes(k)?'type="number" min="0" step="1" ':'')+(k==='id'&&m.id?'readonly ':'')+(!'ok'.includes(k)?'required ':'')+'value="'+esc(m[k])+'"')+'>')+'</label>').join('')+
+ (k==='img'?'type="file" accept="image/*"':('hsdcok'.includes(k)?'type="number" min="0" step="1" ':'')+(k==='id'?'maxlength="64" ':'')+(!'ok'.includes(k)?'required ':'')+'value="'+esc(m[k])+'"')+'>')+'</label>').join('')+
  '</div><br><div class="row"><button class="primary">儲存圖鑑</button>'+(db.dex[i]?btn('刪除','removeMon('+i+')','link','type="button"'):'')+'</div></form>')
  installId12(i)
  $('#df').onsubmit=async e=>{
@@ -411,17 +411,17 @@ function edit(i=db.dex.length){
  delete x.img
  for(let k of 'hsdcok')x[k]=+x[k]
  x.t=T[x.t];x.u=T[x.u];x.id=x.id.normalize('NFKC').trim();x.n=x.n.trim()
- if(m.id&&key(x.id)!==key(m.id))return $('#msg').textContent='編輯時不能變更原始編號。'
+
  if(!unique12(x.id,i))return duplicate12(x.id,i)
  if(!/^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(x.id)||['constructor','prototype'].includes(key(x.id)))return $('#msg').textContent='編號限英數、底線、連字號或小數點。'
  if(!valid(x))return $('#msg').textContent='請檢查名稱、血量與招式需能'
- const button=form.querySelector('.primary');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='儲存中…'
+ const button=form.querySelector('.primary');form.inert=true;button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='儲存中…'
  try{
  const image=null
  if(!form.isConnected||!adminOK()||!unique12(x.id,i))return
  await change13(i,x,null)
  }catch(error){$('#msg').textContent='尚未確認同步。'+(error?.message||'圖檔讀取失敗')}
- finally{button.disabled=false;button.removeAttribute('aria-busy');button.textContent='儲存圖鑑'}
+ finally{form.inert=false;button.disabled=false;button.removeAttribute('aria-busy');button.textContent='儲存圖鑑'}
  }
 }
 function pasteDex(){pop('從 Google 試算表匯入','<p>複製「寶可夢圖鑑」B 到 K 欄的資料列，貼到下方。潛能欄會對應起源招式。重複編號會更新數值並保留圖片和招式名稱。</p><textarea rows="8" placeholder="編號、名稱、HP、屬性一、屬性二、小招、大招、需能、潛能、需能"></textarea>'+btn('確認匯入','importDex()','primary'))}
@@ -776,7 +776,13 @@ function originalsUI38(){
   for(const [id,n,f,name] of found)sel.add(new Option(id+' · '+(n||name)+(f?'':'（原圖重複）'),id))
   sel.value=value;note.textContent='顯示 '+found.length+' / '+rows.length+' 個原圖編號'
  }
- const selected=()=>index.get(key(sel.value))
+ const field=$('#dexId41')
+ const selected=()=>index.get(key(field.value))
+ field.oninput=()=>{
+  explicit=true;filter.value='';list()
+  sel.value=key(field.value);preview(selected())
+  if(clear)clear.checked=false
+ }
  function preview(r){
   img.hidden=true
   if(!r?.[2]){note.textContent=r?'此編號原圖重複，請上傳或保留原圖。':'請選擇有原圖的編號。';return}
@@ -787,7 +793,7 @@ function originalsUI38(){
  filter.oninput=list
  filter.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(index.has(key(filter.value))){sel.value=key(filter.value);sel.onchange()}}}
  sel.onchange=()=>{
-  explicit=true;const r=selected()
+  explicit=true;field.value=sel.value;const r=selected()
   preview(r)
   if(!r)return
   const m=mapsV2[1].byId.get(r[0])
@@ -797,7 +803,7 @@ function originalsUI38(){
  }
  btn.disabled=true
  btn.onclick=()=>{
-  const k=key(filter.value||sel.value),r=index.get(k)
+  const k=key(filter.value||field.value),r=index.get(k)
   if(!r?.[2])return preview(r)
   if(file.files.length&&!confirm('改用這個編號的原圖並取消本次上傳？'))return
   file.value='';if(clear)clear.checked=false
@@ -812,7 +818,7 @@ function originalsUI38(){
    const data=originals40?.token===token?originals40.rows:await rpc21('originals38',token)
    if(!sel.isConnected||token!==admin12?.token)return
    originals40={token,rows:data};rows=data;index=new Map(rows.map(r=>[key(r[0]),r]))
-   list();filter.disabled=sel.disabled=btn.disabled=false
+   list();sel.value=key(field.value);filter.disabled=sel.disabled=btn.disabled=false
    if(selected())preview(selected())
   }catch{note.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='重試讀取編號';b.onclick=load;note.append(b)}
  }
@@ -865,8 +871,8 @@ function chiefForm(i=chiefs.length){
  const initial=chiefText
  const c=chiefs[i]||{code:'B'+String(serial).padStart(3,'0'),id:'',t:'一般',u:'無',hp:30000,rate:0.5}
  pop(chiefs[i]?'編輯頭目':'新增頭目',`<form class="stack" id="chiefForm">
- <label>從編號帶入（選填）<input type="search" id="filter38" placeholder="搜尋原圖編號或名稱" disabled><select id="sourceMon" disabled><option value="${esc(c.id)}">${esc(c.id)||'讀取中…'}</option></select></label><small role="status" id="note38"></small><img id="preview38" hidden alt="原圖預覽" onerror="this.hidden=true">
- <div class="grid"><label>頭目編號<input id="code" required maxlength="24" value="${esc(c.code)}"></label><label>頭目名稱<input id="titleMon" required maxlength="60" value="${esc(c.n)}"></label>
+ <label>圖鑑編號（配圖用，選填）<input id="dexId41" maxlength="64" value="${esc(c.id)}" placeholder="例如 130sm、849_low"></label><label>搜尋原圖並帶入資料<input type="search" id="filter38" placeholder="搜尋原圖編號或名稱" disabled><select id="sourceMon" disabled><option value="${esc(c.id)}">${esc(c.id)||'讀取中…'}</option></select></label><small role="status" id="note38"></small><img id="preview38" hidden alt="原圖預覽" onerror="this.hidden=true">
+ <div class="grid"><label>頭目編號（獨立識別碼）<input id="code" required maxlength="24" value="${esc(c.code)}"></label><label>頭目名稱<input id="titleMon" required maxlength="60" value="${esc(c.n)}"></label>
  <label>主屬性<select id="mainType">${opt(T,T.indexOf(c.t))}</select></label><label>副屬性<select id="extraType">${opt(T,T.indexOf(c.u))}</select></label>
  <label>初始活力 HP<input id="vital" type="number" required min="1" value="${c.hp}"></label><label>每日自然損失 %<input id="decay" type="number" min="0" max="100" step=".01" required value="${c.rate}"></label></div>
  <div class="match15"><div class="row between wrap"><b>Drive 頭目立繪</b><button type="button" class="primary" id="match15">自動配圖</button></div><span id="hint15" role="status">以完整編號配對原圖，保留型態代碼。</span><div id="results15"></div></div>
@@ -877,13 +883,23 @@ function chiefForm(i=chiefs.length){
  const selected38=originalsUI38()
  $('#chiefForm').onsubmit=async e=>{
  e.preventDefault()
- const src=$('#sourceMon').value.trim(),m=src&&mapsV2[1].byId.get(key(src)),code=$('#code').value.trim(),n=$('#titleMon').value.trim(),hp=+$('#vital').value
- const {row:row38,explicit}=selected38()
+ const form=e.target,token=admin12?.token
+ if(form.inert)return
+ form.inert=true
+ try{
+ const src=$('#dexId41').value.normalize('NFKC').trim().replace(/^#/,''),m=src&&mapsV2[1].byId.get(key(src)),code=$('#code').value.normalize('NFKC').trim(),n=$('#titleMon').value.trim(),hp=+$('#vital').value
+ let {row:row38,explicit}=selected38()
+ if(src&&!/^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(src))return $('#msg').textContent='請輸入有效的圖鑑編號。'
+ if(src&&!row38&&(explicit||src!==c.id)){
+  const {orig}=await rpc21('art41',token,src)
+  if(!form.isConnected||token!==admin12?.token)return
+  if(orig)row38=[src,'',orig[0]==='dup'?'':orig[0],orig[1]]
+ }
  if(!adminOK())return $('#msg').textContent='管理權限已失效，請重新登入。'
- if(src&&!m&&!row38&&src!==c.id)return $('#msg').textContent='請核對原圖編號。'
+ if(src&&!m&&!row38&&src!==c.id&&!$('#chiefArt').files.length)return $('#msg').textContent='請核對原圖編號。'
  if(!T[$('#mainType').value])return $('#msg').textContent='此編號缺少圖鑑資料，請選擇主屬性。'
  if(T[$('#mainType').value]==='無')return $('#msg').textContent='請選擇有效的主屬性。'
- if(!code||!n||hp<1||!Number.isSafeInteger(hp)||chiefs.some((x,j)=>i!==j&&key(x.code)===key(code)))return $('#msg').textContent='請確認名稱、活力及不重複的頭目編號。'
+ if(!code||code.length>24||!n||hp<1||!Number.isSafeInteger(hp)||chiefs.some((x,j)=>i!==j&&key(x.code)===key(code)))return $('#msg').textContent='請確認名稱、活力及不重複的頭目編號。'
  const entry={sheet:true,source:$('#clearArt')?.checked?'':(c.source||''),standalone:!!c.standalone,code,n,id:m?m.id:'',t:T[$('#mainType').value],u:T[$('#extraType').value],hp,rate:+$('#decay').value,note:$('#memo').value.trim(),art:$('#clearArt')?.checked?null:c.art||null}
  entry.id=m?.id||src
  const changed=key(src)!==key(c.id)
@@ -894,10 +910,12 @@ function chiefForm(i=chiefs.length){
  }
  const file=$('#chiefArt').files[0]
  if(file)try{entry.art=await resize(file);if(!goodImage12(entry.art))throw Error();entry.standalone=true;entry.source='內嵌'}catch{return $('#msg').textContent='圖片無法讀取。'}
- if(!e.target.isConnected||!adminOK())return
+ if(!dlg.open||!form.isConnected||token!==admin12?.token||!adminOK())return
  if(initial!==chiefText)return $('#msg').textContent='同步中或清單已變動，請稍後重新開啟。'
  const copy=chiefs.slice();copy[i]=entry
  if(saveChiefs(copy,true)){dlg.close();chiefList();await save38()}
+ }catch(err){if(form.isConnected)$('#msg').textContent=err.message}
+ finally{form.inert=false}
  }
 }
 function fillChief(){
@@ -1476,7 +1494,7 @@ async function manager36(){
  url=URL.createObjectURL(f);player.src=url;player.volume=vol36/100;player.hidden=false;note.textContent='正在檢查音樂…';player.onloadedmetadata=()=>{if(!Number.isFinite(player.duration)||player.duration<=0){url='';note.textContent='無法確認音樂長度。'}else note.textContent=f.name+' · '+Math.round(player.duration)+' 秒，可先試聽。';buttons()};player.onerror=()=>{note.textContent='無法播放，請改選 MP3。';url='';buttons()}}
  async function submit(reset){if(busy||!adminOK()||token!==admin12.token)return;if(reset&&!confirm('將全站音樂還原為 Hopeful Solutions？'))return;busy=true;buttons();try{
  if(!reset&&!pending){note.textContent='正在本機核對檔案…';const f=file.files[0],s=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('讀取失敗'));reader.readAsDataURL(f)});pending=await rpc21('stage36',token,meta.rev,f.name,s);note.textContent='本機音樂已準備好。按「套用至全站」更新背景音樂。';return}
- note.textContent='正在更新…';meta=await rpc21('publish36',token,meta.rev,reset?'default':pending);pending='';title.textContent=meta.name;player.onpause=null;player.pause();player.onpause=resume;preview36=false;player.hidden=true;if(url)URL.revokeObjectURL(url);url='';file.value='';resume();note.textContent='已排入更新。排程完成後重新整理即可聽到新曲。'
+ note.textContent='正在更新…';meta=await rpc21('publish36',token,meta.rev,reset?'default':pending);pending='';title.textContent=meta.name;player.onpause=null;player.pause();player.onpause=resume;preview36=false;player.hidden=true;if(url)URL.revokeObjectURL(url);url='';file.value='';resume();note.textContent='已送出，正在核對雲端…';monitor41(meta.receipt,null,msg=>{if(note.isConnected)note.textContent=msg})
  }catch(e){note.textContent=e.message||'更新失敗，請重試'}finally{busy=false;buttons()}}
  restore.onclick=()=>submit(true);apply.onclick=()=>submit(false)
 }
@@ -2327,7 +2345,7 @@ async function pair23(button){
  if(!adminOK()||token!==admin12.token||dirty21||sending8)throw Error('請重新登入或完成同步後再試。')
  button.textContent='正在確認並更新…'
  const report=await rpc21('pairDrive23',token,preview.stamp)
- if(report.queued){originals40=null;alert('圖片配對已排入更新，請於排程後核對。');return}
+ if(report.queued){originals40=null;done22='圖片關聯已送出，正在核對雲端…';status21();return}
  if(!adminOK()||token!==admin12.token)return
  const fresh=await rpc21('read21',token)
  if(!adminOK()||token!==admin12.token||dirty21||sending8)return
@@ -3221,6 +3239,39 @@ async function queueOwner21(op,args,nonce=crypto.randomUUID(),at=Date.now()){
  }
  throw Error('未收到回執，請保留分頁並重新登入補送')
 }
+async function watch41(receipt,version,notify){
+ const session=admin12
+ if(!session||receipt.fast===undefined)return
+ for(const ms of [3500,10000,22000,38000,60000]){
+  await new Promise(resolve=>setTimeout(resolve,ms))
+  if(admin12!==session||!adminOK()||(version&&pendingRevision21!==version))return
+  let result
+  try{result=await adminPost21({op:'status41',token:session.token,args:[receipt.nonce]})}catch{continue}
+  if(admin12!==session||(version&&pendingRevision21!==version))return
+  if(result==='WAIT')continue
+  if(result!=='OK'){
+   if(version){blocked22=true;problem21='雲端未套用變更，請先備份並重新讀取。';status21()}
+   notify?.('未套用，請重新讀取資料。',false)
+   return
+  }
+  if(version){
+   if(private21?.rev!==version){
+    if(sending8||dirty21)return
+    const fresh=await adminPost21({op:'read21',token:session.token,args:[private21.rev]})
+    if(admin12!==session||sending8||dirty21||pendingRevision21!==version||fresh.unchanged)return
+    private21=structuredClone(fresh);load21(fresh)
+    if(!dlg.open&&!game)enter21(page)
+   }
+   pendingRevision21=null;done22='雲端同步完成 '+new Date().toLocaleTimeString('zh-TW');status21()
+  }
+  notify?.('雲端同步完成',true)
+  return
+ }
+ if(admin12!==session)return
+ if(version&&pendingRevision21===version){done22='雲端尚未確認，請按更新／同步核對';status21()}
+ notify?.('尚未確認，請稍後重新讀取。',false)
+}
+function monitor41(...args){watch41(...args).catch(e=>console.warn('雲端核對未完成',e.message))}
 async function replayOwner21(){
  for(const k of Object.keys(sessionStorage).filter(k=>k.startsWith(adminPrefix21))){
   const r=JSON.parse(sessionStorage.getItem(k))
@@ -3239,7 +3290,7 @@ async function ownerRpc21(op,token,...args){
   const [base,id]=args,track=id==='default'?null:offeredTrack21
   if(id!=='default'&&(!track||track.base!==base))throw Error('請重新選擇音樂')
   const receipt=await queueOwner21(op,[base,track]);offeredTrack21=null
-  return {name:(track?.name||'Hopeful Solutions')+'（排程中）',rev:receipt.nonce}
+  return {name:track?.name||'Hopeful Solutions',rev:receipt.nonce,receipt}
  }
  if(op==='sync21'){
   const [base,changes,state]=args
@@ -3253,12 +3304,14 @@ async function ownerRpc21(op,token,...args){
    else private21.rows[tab]=rows
   }
   private21.state=parsed;private21.rev=private21.version=version;pendingRevision21=version
+  monitor41(receipt,version)
   return version
  }
  if(op==='pairDrive23'){
-  if(!private21||pendingRevision21)throw Error('請待排程完成再配對')
+  if(!private21||pendingRevision21)throw Error('請待雲端同步完成再配對')
   const receipt=await queueOwner21(op,[private21.rev,args[0]])
   pendingRevision21=receipt.nonce.replaceAll('-','')
+  monitor41(receipt,pendingRevision21)
   return {queued:true}
  }
  const data=await adminPost21({op,token,args})
@@ -3281,7 +3334,7 @@ async function verifyPending21(){
   private21=structuredClone(fresh);load21(fresh);enter21(page)
  }
  pendingRevision21=null;problem21='';done22='已核對雲端版本';return}
- if(pendingRevision21){problem21='雲端版號不同，請在排程完成後核對，勿重複操作。';return}
+ if(pendingRevision21){problem21='雲端版號尚未一致，請稍後核對，勿重複操作。';return}
  private21=structuredClone(d);load21(d);enter21(page)
 }
 
@@ -3295,7 +3348,7 @@ async function users40(offset=0){
   const {total,rows}=await ownerRpc21('users40',token,offset)
   if(!box.isConnected||!adminOK())return
   const draw=()=>{
-   box.innerHTML='<p>共 '+total+' 人 · 第 '+(offset/20+1)+' 頁　變更於排程完成後生效。</p>'+rows.map((r,i)=>'<div class="row between wrap" style="padding:9px 0;border-bottom:1px solid #ccd9e6"><span><b>'+esc(r[1])+'</b> · '+esc(r[3])+' · '+esc(r[8])+' 分<br><small>'+esc(r[0])+' · '+(r[4]==='admin'?'管理者':r[7]==='active'?'使用中':'停權')+'</small></span>'+(r[4]==='player'?'<button type="button" data-edit="'+i+'">編輯</button>':'')+'</div>').join('')+'<p><button id="prev40" '+(!offset?'disabled':'')+'>上一頁</button> <button id="next40" '+(offset+20>=total?'disabled':'')+'>下一頁</button></p>'
+   box.innerHTML='<p>共 '+total+' 人 · 第 '+(offset/20+1)+' 頁　儲存後立即送出，雲端確認後生效。</p>'+rows.map((r,i)=>'<div class="row between wrap" style="padding:9px 0;border-bottom:1px solid #ccd9e6"><span><b>'+esc(r[1])+'</b> · '+esc(r[3])+' · '+esc(r[8])+' 分<br><small>'+esc(r[0])+' · '+(r[4]==='admin'?'管理者':r[7]==='active'?'使用中':'停權')+'</small></span>'+(r[4]==='player'?'<button type="button" data-edit="'+i+'">編輯</button>':'')+'</div>').join('')+'<p><button id="prev40" '+(!offset?'disabled':'')+'>上一頁</button> <button id="next40" '+(offset+20>=total?'disabled':'')+'>下一頁</button></p>'
    $('#prev40').onclick=()=>users40(offset-20);$('#next40').onclick=()=>users40(offset+20)
    box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editUser(rows[+b.dataset.edit]))
   }
@@ -3314,8 +3367,9 @@ async function users40(offset=0){
     if((a.points!==r[8]||a.status!==r[7])&&!confirm('確認修改「'+r[1]+'」的積分或帳號狀態？'))return
     form.inert=true
     try{
-     await queueOwner21('updateUser40',[a])
-     if(box.isConnected){box.textContent='已排入更新。排程完成後再重新讀取資料。';$('#msg').textContent=''}
+     const receipt=await queueOwner21('updateUser40',[a])
+     monitor41(receipt,null,(msg,ok)=>{if(box.isConnected){if(ok)users40(offset);else box.textContent=msg}})
+     if(box.isConnected){box.textContent='已送出，正在核對雲端…';$('#msg').textContent=''}
     }catch(err){if(box.isConnected)$('#msg').textContent=err.message}
     finally{form.inert=false}
    }
@@ -3879,12 +3933,12 @@ async function push21(next,bg=false){
  const {changes}=changes21(),r=remote21.rows
  const dex=[],idx=[]
  let n=r.寶可夢圖鑑.length,m=r.圖鑑_圖片索引.length
- for(const {id,item,img} of Object.values(editing21)){
- const i=r.寶可夢圖鑑.findIndex(x=>key(x[0])===key(id)),j=r.圖鑑_圖片索引.findIndex(x=>key(x[0])===key(id))
+ for(const {id,item,img,original=id,pair} of Object.values(editing21)){
+ const i=r.寶可夢圖鑑.findIndex(x=>key(x[0])===key(original)),j=r.圖鑑_圖片索引.findIndex(x=>key(x[0])===key(original))
  const fields=item?fields13(item).slice(0,10):[]
  dex.push([i<0?++n:i+1,fields])
- const entry=j<0?[id,'','','待配圖']:r.圖鑑_圖片索引[j].slice()
- if(item)entry[1]=item.n
+ const entry=pair?pair.slice():j<0?[id,'','','待配圖']:r.圖鑑_圖片索引[j].slice()
+ if(item){entry[0]=id;entry[1]=item.n}
 
  if(item||j>=0)idx.push([j<0?++m:j+1,item?entry:[]])
  }
@@ -3903,7 +3957,7 @@ async function push21(next,bg=false){
  remote21=fresh;base21=sent;blocked22=false
  if(JSON.stringify(tables21().頭目)===JSON.stringify(sent.頭目)){sessionStore21.removeItem(bossChanges);if($('#query19'))showChiefs()}
  for(const k of Object.keys(edits))if(editing21[k]===edits[k])delete editing21[k]
- sending8=false;dirty21=false;done22='已入列，待排程確認 '+new Date().toLocaleTimeString('zh-TW')
+ sending8=false;dirty21=false;done22='已送出，正在核對雲端 '+new Date().toLocaleTimeString('zh-TW')
  if(!bg)dlg.close()
  try{localStorage.removeItem(draftKey21())}catch{}
  track21()
@@ -3913,17 +3967,62 @@ async function push21(next,bg=false){
  }catch(e){blocked22=true;leave22=null;dirty21=true;problem21='未同步 · '+(e.message||'請重試');if(!bg&&$('#msg'))$('#msg').textContent=problem21}
  finally{sending8=false;if(!bg)enabled.forEach(b=>b.disabled=false);status21();if(admin12&&!adminOK())clearOwner21()}
 }
+function paired41(id,name,assets,prior=[]){
+ const row=[id,name,'','','','','','']
+ for(const [a,f,col,status] of [[assets.card,2,4,3],[assets.orig,5,6,7]]){
+  if(prior[col]&&(!prior[f]||/手動|指定/.test(prior[status]))){
+   row[f]=prior[f]||'';row[col]=prior[col];row[status]='手動指定'
+  }else if(a&&a[0]!=='dup'){
+   row[f]=a[1];row[col]=a[0];row[status]=col===4?'編號相符':'原圖相符'
+  }else row[status]=a?'重複，待核對':'缺圖，待配對'
+ }
+ return row
+}
+function chief41(c,old,id,pair,before){
+ const ref=c.source||'',link=ref.startsWith('dex:')&&key(ref.slice(4))===old
+ if(key(c.id)!==old&&!link)return c
+ const out={...c}
+ if(key(c.id)===old)out.id=id
+ if(link)out.source='dex:'+id
+ if(!c.art&&ref.startsWith('boss:')&&ref.slice(5)===before?.[6]){
+  out.source=pair[6]?'boss:'+pair[6]:'dex:'+id;out.standalone=!!pair[6]
+ }
+ return out
+}
+function prize41(row,old,id,pair){
+ const code=code25(String(row[4]||''))
+ if(!code.startsWith('dex:')||key(code.slice(4).split('@')[0])!==old)return row
+ const out=row.slice();out[4]='dex:'+id+(pair[4]?'@'+pair[4]:'');return out
+}
 async function change13(i,item,img){
- await verify12()
- const prev=db.dex[i],id=(item||prev).id,k=key(id)
- const exists=remote21.rows.寶可夢圖鑑.some(r=>key(r[0])===k)
+ const prev=db.dex[i],id=(item||prev).id,k=key(id),old=key(prev?.id||id),token=admin12.token
+ const prior=editing21[old],original=prior?.original||prev?.id||id
+ const exists=remote21.rows.寶可夢圖鑑.some(r=>key(r[0])===key(original))
+ let pair=prior?.pair
+ if(item&&(!prev||String(id)!==String(prev.id))){
+  if(sending8||edit24||draw24||rounds26.size)throw Error('請等同步或獎池操作結束再修改編號。')
+  const target=remote21.rows.圖鑑_圖片索引.filter(r=>key(r[0])===key(original))
+  if(target.length>1||k!==key(original)&&(remote21.rows.寶可夢圖鑑.some(r=>key(r[0])===k)||links23.has(k)))throw Error('圖鑑或配對表已有此編號，請先核對。')
+  const form=$('#df'),assets=await rpc21('art41',token,id)
+  if(!adminOK()||token!==admin12?.token||db.dex[i]!==prev||!dlg.open||!form?.isConnected||sending8||!unique12(id,i))throw Error('資料已變更，請重新編輯。')
+  pair=paired41(id,item.n,assets,links23.get(old))
+  if(prev&&!confirm('編號 '+prev.id+' → '+id+'\n卡面：'+(pair[2]||pair[3])+'\n原圖：'+(pair[5]||pair[7])+'\n一併更新頭目與獎池，保留歷史紀錄。'))return
+  if(prev){
+   const next=chiefs.map(c=>chief41(c,old,id,pair,links23.get(old)))
+   if(next.some((v,j)=>v!==chiefs[j])&&!saveChiefs(next,true))throw Error('頭目同步準備失敗')
+   pools24=pools24.map(row=>prize41(row,old,id,pair))
+   links23.delete(old);iconIndex13.delete(old);delete editing21[old]
+  }
+  links23.set(k,pair);if(pair[2])iconIndex13.set(k,pair[2])
+ }else await verify12()
+ if(!adminOK()||token!==admin12?.token||db.dex[i]!==prev)return
  if(img&&(!goodImage12(img)||img.length>735000))throw Error('圖檔過大')
  if(item)db.dex[i]={...prev,...item,cloud:true,custom:false,pending:false,img:img||prev?.img,native14:img?false:!!prev?.native14,ref13:img?'':prev?.ref13}
  else db.dex.splice(i,1)
  indexV2()
  if(!item&&!exists&&!sending8)delete editing21[k]
- else editing21[k]={id,item,img:item?(img||editing21[k]?.img||null):null,label:(!item?'刪除':exists?'修改':'新增')+' 圖鑑 · '+id+' '+(item||prev).n}
- dlg.close();track21();dex()
+ else editing21[k]={id,item,original,pair,img:item?(img||editing21[k]?.img||null):null,label:(!item?'刪除':exists?'修改':'新增')+' 圖鑑 · '+id+' '+(item||prev).n}
+ dlg.close();dex();await save38()
 }
 function verify12(){return rpc21('check21',admin12?.token||'')}
 function logout303(){
