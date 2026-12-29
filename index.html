@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.3</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.4</title><style>
 #menu7 .groups38 .lock39{display:block;border-top:1px solid #d7e3ef;padding-top:7px;margin:0}#menu7 .groups38 .lock39 button{text-align:center!important;background:#fff1ef;color:#972e29;border:1px solid #f0c8c5;border-radius:10px}
 dialog:has(#schedule39){width:min(880px,95vw)!important;max-width:96vw!important}#schedule39{color:#162e54;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#schedule39 select{width:100%;margin-top:6px}#schedule39 label{font-size:15px;font-weight:700}.rounds39{display:flex;gap:12px;overflow:auto;max-height:52dvh;padding:0 2px 12px;scroll-snap-type:x proximity}.rounds39 section{flex:1 0 232px;scroll-snap-align:start}.rounds39 h3{position:sticky;top:0;background:#18385f;color:white;font-size:16px;margin:0;padding:9px 14px;border-radius:10px}.rounds39 article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px;background:#f6f9ff;border:1px solid #d9e5f3;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}.rounds39 em{font:700 13px system-ui;color:#586987}.rounds39 b,.rounds39 em{text-align:right}.rounds39 .winner,.rounds39 .past{color:#06745b;font-weight:800}.rounds39 .next{color:#ac4b03}
 button.sound39{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;font:750 14px system-ui;padding:6px 12px;min-height:36px;color:#385070;background:#eef3f9;border:1px solid #b8c9db;white-space:nowrap;box-shadow:none}button.sound39[aria-pressed=true]{background:#d9f8eb;color:#075b4a;border-color:#6dcaad}.sound39:focus-visible,.arena16 input:focus-visible{outline:3px solid #ffcb43;outline-offset:2px}.strip16{flex-wrap:wrap;gap:5px 9px}
@@ -178,6 +178,9 @@ body:is([data-view=home],[data-view=raid]) nav{width:min(1140px,93%)}
 .leagueHero,.raidTile,.bossScene{overflow:hidden;position:relative;isolation:isolate;background-color:#111a42;color:white;border-radius:24px;box-shadow:0 10px 24px #0b194023}
 .leagueHero{display:flex;align-items:center;aspect-ratio:3;background:linear-gradient(90deg,#04123799,transparent 47%),var(--bgclash) center/cover}
 .heroCopy{padding:3% 5%;position:relative}
+.heroActions307{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.heroCopy .heroActions307 .live307{background:#73f1d4;color:#05294a;box-shadow:0 4px #169d97}
+@media(max-width:500px){.heroCopy .heroActions307 .primary{font-size:14px;padding:10px 12px}.heroActions307{gap:8px}}
 .kicker{font:800 12px/1.5 system-ui;letter-spacing:2px;color:#b9e4ff;display:flex;align-items:center;gap:9px}
 .leagueHero h1{font:1000 clamp(32px,4.3vw,54px)/1.1 system-ui;letter-spacing:.04em;margin:14px 0 12px;transform:skew(-6deg);text-shadow:1px 4px #122256}
 .leagueHero h1:before{display:none}.leagueHero h1 span{display:block;color:#ffdc49}
@@ -1098,7 +1101,7 @@ function home(){
  let idx=events4.findIndex(r=>!r.closed&&tally(r).hp>0),r=events4[idx]||events4[0]||chiefs[0]||db.dex[boss],live=idx>=0
  main.innerHTML=`<section class="leagueHero"><div class="shower13" aria-hidden="true">${Array.from({length:22},(_,i)=>'<i style="left:'+(i*37%99)+'%;animation-duration:'+(3+i%5*0.8)+'s;animation-delay:-'+(i*.79)+'s"></i>').join('')}</div><div class="heroCopy"><span class="kicker">${icon(0)} TRAINER LEAGUE</span>
  <h1>寶可夢<span>對戰聯盟</span></h1><p>集結三隻夥伴，迎戰你的對手。</p>
- ${btn('進入對戰準備　→','go(0)','primary')}</div></section>
+ <div class="heroActions307">${btn('進入對戰準備　→','go(0)','primary')}${btn('即時對戰','openTrainer30()','primary live307')}</div></div></section>
  <div class="launchGrid">
  <section class="raidTile"><div><span class="kicker"><em></em> RAID BATTLE</span><h2>團體戰</h2>
  <p>${live?'挑戰中 · '+esc(r.n):'合力擊倒頭目，擲骰贏得卡牌。'}</p>
@@ -1553,7 +1556,7 @@ document.addEventListener('click',e=>{const d=$('#user303');if(d&&!d.contains(e.
 function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
- $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.3</strong></button>
+ $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.4</strong></button>
  <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
  ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
@@ -3600,14 +3603,17 @@ async function users40(offset=0){
   const turn=()=>b.blind&&active<0?'雙方盲出':(active===me?'輪到你':name(active))+'出手'
   const middle=end?'對戰結束':line?(me<0?'等待下一回合':btn30(round===(r.size||3)-1?'下一戰選角':'進入下一回合','next','primary30')):
    '<strong class="turn306" aria-live="polite"><span>'+(active<0?'↔':active===0?'←':'→')+'</span>'+turn()+'</strong><b id="time303"></b>'
+  const maxHP=j=>b.hpMax?.[j]??Number(roster.get(b.teams[j]?.[round])?.h)
+  const effective=(n,j)=>Math.max(0,Math.min(n,Number.isFinite(maxHP(1-j))?maxHP(1-j):n))
   const side=j=>{
    const hidden=b.blind&&!b.teams[j],id=b.teams[j]?.[round]
-   const content=hidden?'<div class="hidden305">?</div><b data-seat="'+j+'">'+(b.confirmed[j]?'已確認':'盲出中')+'</b>':id?art(id)+'<strong>'+mon(id)+'</strong><small>投入 '+(b.energy[j]??'—')+' · 剩餘 '+b.left[j]+'</small>'+(line?'<b>HP '+line.hp[j]+'　傷害 '+line.hits[j]+'</b>':''):''
-   const hp=b.hpMax?'<small>HP '+b.hpNow[j]+' / '+b.hpMax[j]+'</small><progress value="'+b.hpNow[j]+'" max="'+b.hpMax[j]+'"></progress>':''
+   const content=hidden?'<div class="hidden305">?</div><b data-seat="'+j+'">'+(b.confirmed[j]?'已確認':'盲出中')+'</b>':id?art(id)+'<strong>'+mon(id)+'</strong><small>投入 '+(b.energy[j]??'—')+' · 剩餘 '+b.left[j]+'</small>'+(line?'<b>造成傷害 '+effective(line.hits[j],j)+'</b>':''):''
+   const max=maxHP(j),now=Math.max(0,Math.min(max,line?.hp[j]??max))
+   const hp=!hidden&&id&&max>0?'<small>本回合 HP '+now+' / '+max+'</small><progress aria-label="本回合剩餘 HP" value="'+now+'" max="'+max+'"></progress>':''
    return '<div class="side306 '+(end&&b.winner>=0&&j!==b.winner?'lost306':'')+'"><strong>'+name(j)+'</strong>'+hp+content+'</div>'
   }
   const stage='<div class="arena303 '+(line?'impact303':'')+'">'+side(0)+'<section class="mid306">'+middle+'</section>'+side(1)+'</div>'
-  const used=j=>'<div><small>已派出 · '+b.scores[j]+' HP</small><div class="spent306">'+(b.teams[j]?.slice(0,b.log.length).map((id,i)=>'<span title="第 '+(i+1)+' 回合 · '+mon(id)+' · HP '+b.log[i].hp[j]+'">'+art(id)+'</span>').join('')||'—')+'</div></div>'
+  const used=j=>'<div><small>已派出 · 累計剩餘 '+b.scores[j]+' HP</small><div class="spent306">'+(b.teams[j]?.slice(0,b.log.length).map((id,i)=>'<span title="第 '+(i+1)+' 回合 · '+mon(id)+' · HP '+b.log[i].hp[j]+'">'+art(id)+'</span>').join('')||'—')+'</div></div>'
   const scores='<div class="history306">'+used(0)+used(1)+'</div>'+(b.log.length?'<details><summary>回合紀錄</summary>'+b.log.map((l,i)=>'<small>第 '+(i+1)+' 回合　'+l.hp.join(' : ')+'</small>').join('')+'</details>':'')
   if(end&&me>=0)remember(r,me)
   const controls=end?'<h2>'+(b.winner<0?'平手':name(b.winner)+' 勝利')+'</h2><small>'+(b.resigned!=null?'對戰因認輸結束':'系列賽結束')+'</small>':canAct?
@@ -3621,7 +3627,7 @@ async function users40(offset=0){
   }
   if(power)power.oninput=()=>{
    const v=power.valueAsNumber,m=roster.get(b.teams[me][round])
-   $t('#preview303').textContent=(b.blind||m)&&Number.isSafeInteger(v)&&v>=0&&v<=b.left[me]?(b.blind?'':'預估傷害 '+Math.round(raw(m,v)*b.factors[me][round])+' · ')+'投入後剩餘 '+(b.left[me]-v):'請輸入可用範圍內的整數'
+   $t('#preview303').textContent=(b.blind||m)&&Number.isSafeInteger(v)&&v>=0&&v<=b.left[me]?(b.blind?'':'預估傷害 '+effective(Math.round(raw(m,v)*b.factors[me][round]),me)+' · ')+'投入後剩餘 '+(b.left[me]-v):'請輸入可用範圍內的整數'
   }
   if(line&&played!==r.version){played=r.version;clash39()}
   if(me>=0&&b.phase==='energy'&&b.deadline){
@@ -3655,8 +3661,18 @@ async function users40(offset=0){
   #arena30 .face30{display:grid;place-items:center;width:54px;height:54px;background:#0a192c;border-radius:50%;color:#ffda72;font-size:23px}
   #arena30 .avatar30{height:50px;width:50px;object-fit:contain}
   #arena30 .code30{font:bold 29px monospace;letter-spacing:3px;color:#82f1d3}
-  #arena30 .cols30{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:14px}
-  #arena30 :is(.team303,.arena303) img{width:auto;height:auto;max-width:94%;max-height:clamp(86px,22vh,202px);background:linear-gradient(white,white) center/90% 91% no-repeat}
+  #arena30 .cols30{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin:14px 0 22px;align-items:end}
+  #arena30 .cols30 label{min-width:0;font-weight:650;font-size:14px}
+  #arena30 .cols30 :is(input,select){height:44px;padding:7px 9px;min-width:0;font-size:16px}
+  #arena30 .cols30 label:last-child{grid-column:span 2}
+  #arena30 .join307{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #arena30 .join307 label:last-child{grid-column:auto}
+  #arena30 button[data-act=submit]{display:block;margin:0 auto;min-width:136px}
+  #arena30 [data-act=back]{margin-right:10px;background:transparent}
+  #arena30 [data-act=back][hidden]{display:none}
+  @media(max-width:660px){#arena30 .cols30{grid-template-columns:repeat(2,minmax(0,1fr))}#arena30 [data-act=back]{margin-right:2px}#arena30 .cols30 label:last-child{grid-column:1/-1}}
+  @media(max-width:410px){#arena30:not(.in306)>.flex30 .grow30{flex-basis:100%}#arena30:not(.in306)>.flex30{justify-content:flex-end}#arena30:not(.in306)>.flex30:not(:has([data-act=back]:not([hidden]))) .grow30{flex-basis:0}}
+  #arena30 :is(.team303,.arena303) img{width:auto;height:auto;max-width:94%;max-height:clamp(86px,22vh,202px);background:linear-gradient(white,white) center/95% 95% no-repeat}
   #arena30 .team303 img.pic{max-height:125px}
   #arena30 .room305{display:block;font-weight:850;font-size:clamp(19px,4vw,25px);line-height:1.3;color:#ffe69b;overflow-wrap:anywhere;margin-bottom:5px}
   #arena30 .choose305{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -3704,10 +3720,10 @@ async function users40(offset=0){
   #arena30 #limit306{color:#ffdf83}
   #arena30 .history306{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;border-top:1px solid #ffffff20;padding-top:10px}
   #arena30 .history306>div:last-child{text-align:right}
-  #arena30 .spent306{display:flex;gap:4px;filter:grayscale(1);opacity:.82;margin-top:5px;flex-wrap:wrap}
+  #arena30 .spent306{display:flex;gap:4px;filter:grayscale(1);margin-top:5px;flex-wrap:wrap}
   #arena30 .history306>div:last-child .spent306{justify-content:flex-end}
   #arena30 .spent306 span{width:min(15%,43px);min-width:20px;overflow-wrap:anywhere}
-  #arena30 .spent306 img{width:100%;height:auto;display:block;border-radius:4px}
+  #arena30 .spent306 img{width:100%;height:auto;display:block;border-radius:4px;background:linear-gradient(white,white) center/95% 95% no-repeat}
   #arena30 .foot306{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px}
   #arena30 .foot306>div:first-child{grid-column:2}
   #arena30 .foot306>div:last-child{grid-column:3;justify-self:end}
@@ -3722,7 +3738,7 @@ async function users40(offset=0){
    #arena30 .foot306 button,#arena30 .power306 button{padding:7px}
    #arena30 .spent306 span{width:calc((100% - 20px)/6);min-width:0}
   }
-  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.3</small><h2 id="title30">連線大廳</h2></div>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
+  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.4</small><h2 id="title30">連線大廳</h2></div><button type="button" data-act="back" hidden>返回大廳</button>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
   document.body.append(panel)
   panel.oncancel=e=>{if(e.target===panel&&panel.classList.contains('in306'))e.preventDefault()}
   panel.onclose=()=>{clearTimeout(timer);clearInterval(clock)}
@@ -3801,6 +3817,7 @@ async function users40(offset=0){
  }
  async function loginPage(){
   screen='login'
+  $t('[data-act=back]').hidden=true
   panel.classList.remove('in306');panel.setAttribute('aria-labelledby','title30')
   $t('#title30').textContent='訓練家登入'
   $t('#body30').innerHTML='<div class="box30"><h3>歡迎，訓練家</h3><p>登入後可管理個人資料、查看戰績及使用連線功能。</p>'+btn30('使用 Google 登入','google','primary30')+'</div>'
@@ -3859,11 +3876,11 @@ async function users40(offset=0){
  const options=(items,v)=>items.map(([value,text])=>'<option value="'+esc(String(value))+'" '+(String(value)===String(v)?'selected':'')+'>'+esc(text)+'</option>').join('')
  const roomName=r=>'<strong class="room305">'+esc(r.name||r.host+' 的房間')+'</strong>'
  const settings=r=>'觀賽 '+(r.viewers||0)+'/3 · '+(r.size||3)+' 隻 · '+(r.energy?r.energy+' 能量 · ':'')+(r.games===1?'單局':r.games+' 戰 '+Math.ceil(r.games/2)+' 勝')+' · '+(r.seconds?r.seconds+' 秒':'不限時')
- const back=()=>btn30('返回大廳','back')
  function render(code=''){
   clearInterval(clock)
   $t('#title30').textContent=({edit:'個人資料',history:'個人戰績'})[screen]||'連線大廳'
   const body=$t('#body30'),r=state?.mine
+  $t('[data-act=back]').hidden=screen==='lobby'
   const fighting=screen==='lobby'&&!!r?.battle
   panel.classList.toggle('in306',fighting)
   panel.setAttribute('aria-labelledby',fighting?'round306':'title30')
@@ -3871,20 +3888,20 @@ async function users40(offset=0){
   if(screen==='history'){
    const rows=historyRows()
    body.innerHTML='<div class="box30"><h3>個人對戰紀錄</h3><small>'+esc(p.nickname)+' · 此瀏覽器最近 50 場已顯示結算的連線對戰</small>'+
-    (rows.length?rows.map(r=>'<div class="flex30 box30"><div class="grow30">對手　'+esc(r.opponent)+'<small>'+new Date(r.at).toLocaleString('zh-TW')+'</small></div><strong>'+esc(r.result)+'</strong>'+esc(r.score)+'</div>').join(''):'<p>尚無本機對戰紀錄。</p>')+back()+'</div>'
+    (rows.length?rows.map(r=>'<div class="flex30 box30"><div class="grow30">對手　'+esc(r.opponent)+'<small>'+new Date(r.at).toLocaleString('zh-TW')+'</small></div><strong>'+esc(r.result)+'</strong>'+esc(r.score)+'</div>').join(''):'<p>尚無本機對戰紀錄。</p>')+'</div>'
    return
   }
   if(screen==='edit'){
-   body.innerHTML='<div class="box30"><h3>個人檔案</h3><small>訓練家編號　'+esc(p.id)+'</small><p id="portrait30">'+face(p.avatar)+'</p><label>暱稱（2～16 字）<input id="nick30" maxlength="16" value="'+esc(p.nickname)+'"></label><p><label>圖鑑頭像<select id="avatar30">'+options([['','預設星章'],...Array.from(avatars,([id,m])=>[id,id+' · '+m.n])],p.avatar)+'</select></label></p>'+btn30('儲存變更','save','primary30')+' '+back()+'</div>'
+   body.innerHTML='<div class="box30"><h3>個人檔案</h3><small>訓練家編號　'+esc(p.id)+'</small><p id="portrait30">'+face(p.avatar)+'</p><label>暱稱（2～16 字）<input id="nick30" maxlength="16" value="'+esc(p.nickname)+'"></label><p><label>圖鑑頭像<select id="avatar30">'+options([['','預設星章'],...Array.from(avatars,([id,m])=>[id,id+' · '+m.n])],p.avatar)+'</select></label></p>'+btn30('儲存變更','save','primary30')+'</div>'
    $t('#avatar30').onchange=e=>{$t('#portrait30').innerHTML=face(e.target.value)}
    return
   }
   if(screen==='join'||screen==='watch'||screen==='create'){
    const create=screen==='create'
-   body.innerHTML='<div class="box30"><h3>'+(create?'建立房間':screen==='watch'?'觀賽':'加入房間')+'</h3><div class="cols30">'+(create?
-    '<label>房間名稱<input id="name304" maxlength="24" placeholder="選填"></label><label>派出數量<select id="size304">'+options([1,2,3,4,5,6].map(n=>[n,n+' 隻']),3)+'</select></label><label>行動能量（1～100）<input type="number" id="energy304" inputmode="numeric" min="1" max="100" step="1" required value="30"></label><label>賽制<select id="games30">'+options([[1,'單局'],[3,'三戰兩勝'],[5,'五戰三勝']],1)+'</select></label><label>回合時限<select id="seconds30">'+options([[15,'15 秒'],[30,'30 秒'],[60,'60 秒'],[90,'90 秒'],[0,'不限時']],60)+'</select></label><label>公開設定<select id="privacy30"><option value="public">公開</option><option value="private">私人 · 不列入大廳</option></select></label>':
+   body.innerHTML='<div class="box30"><h3>'+(create?'建立房間':screen==='watch'?'觀賽':'加入房間')+'</h3><div class="cols30 '+(create?'':'join307')+'">'+(create?
+    '<label>房間名稱<input id="name304" maxlength="24" placeholder="選填"></label><label>派出數量<select id="size304">'+options([1,2,3,4,5,6].map(n=>[n,n+' 隻']),3)+'</select></label><label>能量 (1–100)<input type="number" aria-label="行動能量（1～100）" id="energy304" inputmode="numeric" min="1" max="100" step="1" required value="30"></label><label>賽制<select id="games30">'+options([[1,'單局'],[3,'三戰兩勝'],[5,'五戰三勝']],1)+'</select></label><label>回合時限<select id="seconds30">'+options([[15,'15 秒'],[30,'30 秒'],[60,'60 秒'],[90,'90 秒'],[0,'不限時']],60)+'</select></label><label>公開設定<select id="privacy30"><option value="public">公開</option><option value="private">私人 · 不列入大廳</option></select></label>':
     '<label>六位數房號<input id="code30" inputmode="numeric" maxlength="6" value="'+esc(code)+'"></label>')+
-    '<label>密碼（選填）<input id="pin30" type="password" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="4～8 位數字"></label></div>'+btn30(create?'確認建立':screen==='watch'?'確認觀賽':'確認加入','submit','primary30')+' '+back()+'</div>'
+    '<label>密碼（選填）<input id="pin30" type="password" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="4～8 位數字"></label></div>'+btn30(create?'確認建立':screen==='watch'?'確認觀賽':'確認加入','submit','primary30')+'</div>'
    return
   }
   body.innerHTML=info
@@ -4294,7 +4311,7 @@ function logout303(){
  dlg.close();if(game)navigation();else refresh21(3)
 }
 function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
-document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.3 · <span id="bar21">載入中…</span></div>')
+document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.4 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','訪客紀錄','模擬傷害','貢獻排行']
 let group34=0,mask30=1,elapsed30=0,mark30=document.hidden?null:performance.now(),start30=Date.now()
