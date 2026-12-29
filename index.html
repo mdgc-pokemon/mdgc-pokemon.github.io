@@ -759,7 +759,7 @@ let chiefs=JSON.parse(chiefText)||[]
 function groups38(links){
  const group=(name,items)=>'<section><strong>'+name+'</strong>'+items.map(([ic,n,fn])=>btn('<span aria-hidden="true">'+ic+'</span> '+n,fn)).join('')+'</section>'
  const items=ids=>ids.map(([id,ic])=>[ic,links.find(x=>x[0]===id)[2],'adminPage('+id+')'])
- return '<div class="groups38">'+group('團體戰與抽選',items([[4,'👑'],[1,'🛡️'],[13,'🎁']]))+group('對戰與賽事',items([[6,'📅'],[9,'👥'],[5,'⚔️']]))+group('圖鑑與規則',items([[2,'📖'],[7,'⚖️']]))+group('網站管理',[['👤','使用者管理','users40()'],['🎵','音樂管理','manager36()'],['📊','訪客紀錄','stats30()']])+group('資料與帳號',[...items([[10,'🔄'],[11,'📥']]),['📁','舊草稿','drafts37()']])+'<section class="lock39">'+btn('🔒 鎖定管理','lock12()')+'</section></div>'
+ return '<div class="groups38">'+group('團體戰與抽選',items([[4,'👑'],[1,'🛡️'],[13,'🎁']]))+group('對戰與賽事',items([[6,'📅'],[9,'👥'],[5,'⚔️']]))+group('圖鑑與規則',items([[2,'📖'],[7,'⚖️']]))+group('網站管理',[['👤','使用者管理','users40()'],['🎵','音樂管理','manager36()'],['📊','訪客紀錄','stats30()']])+group('資料與帳號',[...items([[10,'🔄'],[11,'📥']]),['📁','舊草稿','drafts37()']])+'<section class="lock39">'+btn('登出','logout303()')+'</section></div>'
 }
 function status38(){const el=$('#status19');if(el)el.textContent=sending8?'正在同步至 Google 試算表…':problem21|| (dirty21?'等待同步':done22||'已載入雲端資料')}
 async function save38(){track21();status38();if(dirty21&&!sending8&&!loading21&&!blocked22)await push21(null,true);status38()}
@@ -879,7 +879,7 @@ function chiefForm(i=chiefs.length){
  e.preventDefault()
  const src=$('#sourceMon').value.trim(),m=src&&mapsV2[1].byId.get(key(src)),code=$('#code').value.trim(),n=$('#titleMon').value.trim(),hp=+$('#vital').value
  const {row:row38,explicit}=selected38()
- if(!adminOK())return $('#msg').textContent='管理已鎖定，請重新登入。'
+ if(!adminOK())return $('#msg').textContent='管理權限已失效，請重新登入。'
  if(src&&!m&&!row38&&src!==c.id)return $('#msg').textContent='請核對原圖編號。'
  if(!T[$('#mainType').value])return $('#msg').textContent='此編號缺少圖鑑資料，請選擇主屬性。'
  if(T[$('#mainType').value]==='無')return $('#msg').textContent='請選擇有效的主屬性。'
@@ -1488,8 +1488,8 @@ function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
  $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.3</strong></button>
- <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
- ${!game&&!adminOK()?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account()}<details id="menu7" ${adminOK()?'':'hidden'}><summary class="gear33" aria-label="${adminOK()?'管理選單':'管理員登入'}" title="${adminOK()?'管理選單':'管理員登入'}" onclick="menu12(event)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="19.58,9.15 22.31,10.02 22.31,13.98 19.58,14.85 19.38,15.34 20.69,17.89 17.89,20.69 15.34,19.38 14.85,19.58 13.98,22.31 10.02,22.31 9.15,19.58 8.66,19.38 6.11,20.69 3.31,17.89 4.62,15.34 4.42,14.85 1.69,13.98 1.69,10.02 4.42,9.15 4.62,8.66 3.31,6.11 6.11,3.31 8.66,4.62 9.15,4.42 10.02,1.69 13.98,1.69 14.85,4.42 15.34,4.62 17.89,3.31 20.69,6.11 19.38,8.66"/><circle cx="12" cy="12" r="3.4"/></svg>${adminOK()?'<time id="clock13" title="管理權限剩餘時間">'+clock13()+'</time>':''}</summary><div>${adminOK()?groups38(links):btn('更新／同步','sync()')+btn('管理員登入','signIn21()')}</div></details></div>`
+ <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
+ ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
 function adminPage(id){
  if(!adminOK())return unlock12(()=>adminPage(id))
@@ -2031,11 +2031,6 @@ window.addEventListener('storage',e=>{
 </script><script>
 let admin12=null,expiry12
 function adminOK(){return !!admin12&&admin12.until>Date.now()}
-function menu12(e){if(!adminOK()){e.preventDefault();signIn21();return}
- e.preventDefault()
- if($('#menu7').open){$('#menu7').open=false;return}
- $('#menu7').open=true
-}
 function openCup12(){if(!adminOK())return unlock12(openCup12);go(6,createCup)}
 function confirmEdit12(title,message,apply){
  if(!adminOK())return unlock12(()=>confirmEdit12(title,message,apply))
@@ -3172,7 +3167,7 @@ function endSky21(ok){
  if(ok)try{localStorage.setItem('mdgc.flight.21','ready')}catch{}
 }
 </script><script>'use strict'
-let gis21,private21,offeredTrack21,pendingRevision21,loginRun21=0
+let gis21,private21,offeredTrack21,pendingRevision21
 const adminWrites21=new Set(['updateUser40','sync21','publish36','pairDrive23','adminVisit'])
 function loadIdentity21(){
  if(!gis21)gis21=new Promise((resolve,reject)=>{
@@ -3193,58 +3188,10 @@ async function adminPost21(request){
  }
  return result.data
 }
-async function signIn21(done){
- if(loading21||sending8||game||draw24)return
- const id=++loginRun21
- pop('管理者登入','<section class="auth21"><p>請使用已授權的 Google 帳號。驗證完成後，會在這個頁面開啟管理選單。</p><button id="authGo21" class="primary" disabled>使用 Google 帳號登入</button><p id="authNote21" role="status">準備驗證…</p></section>')
- const b=$('#authGo21'),msg=$('#authNote21')
- const active=()=>id===loginRun21&&dlg.open&&b.isConnected
- function failed(e){if(active()){b.disabled=false;msg.textContent=e.message||'未完成驗證，請重試'}}
- try{
-  if(!MDGC_CONFIG.endpoint)throw Error('離線試玩不開放管理權限')
-  const [config]=await Promise.all([apiV2('loginConfig'),loadIdentity21()])
-  if(!active())return
-  if(config?.environment!=='production21')throw Error('正式管理服務尚未啟用');if(!config?.clientId)throw Error('請先設定 Google 驗證服務')
-  let attempt=0
-  b.onclick=()=>{
-  if(b.disabled||!active())return
-  const ticket=++attempt
-  let waiting=true
-  function settle(){
-   if(!waiting||ticket!==attempt||!active())return false
-   waiting=false;clearTimeout(timer);return true
-  }
-  const timer=setTimeout(()=>{if(settle())failed(Error('等待 Google 授權逾時，請關閉舊視窗再試。'))},120000)
-  b.disabled=true;msg.textContent='等待 Google 驗證…'
-  try{
-  const client=google.accounts.oauth2.initCodeClient({client_id:config.clientId,scope:'openid email',ux_mode:'popup',select_account:true,error_callback:e=>{if(settle())failed(e)},
-   callback:async result=>{
-    if(!settle())return
-    try{
-     if(!result.code)throw Error('未完成 Google 驗證')
-     msg.textContent='正在核對權限…'
-     const auth=await adminPost21({op:'login',origin:location.origin,code:result.code,at:Date.now(),nonce:crypto.randomUUID()})
-     if(!active())return
-     if(typeof auth?.token!=='string'||!auth.token.trim()||!Number.isFinite(auth.until)||auth.until<=Date.now())throw Error('登入回應無效')
-     const data=await adminPost21({op:'read21',token:auth.token})
-     if(!active())return
-     rounds26.clear();wins25.clear();admin12=auth;private21=data;verified14=enabled9=true;access8='session';expires8=auth.until
-     clearTimeout(expiry12);expiry12=setTimeout(clearOwner21,Math.max(0,auth.until-Date.now()))
-     load21(structuredClone(data));dlg.close();enter21(page);restore21()
-     if(typeof done==='function')done();else if($('#menu7'))$('#menu7').open=true
-     replayOwner21().catch(console.warn)
-    }catch(e){if(admin12)clearOwner21();else failed(e)}
-   }})
-  client.requestCode()
-  }catch(e){if(settle())failed(e)}
-  }
-  b.disabled=false;msg.textContent='登入效期 30 分鐘，可隨時鎖定。'
- }catch(e){msg.textContent=e.message}
-}
 function clearOwner21(){
  const s=admin12
  if(!s)return
- clearTimeout(auto22);clearTimeout(expiry12);loginRun21++
+ clearTimeout(auto22);clearTimeout(expiry12);openTrainer30.logout()
  admin12=null;private21=null;pendingRevision21=null;offeredTrack21=null;verified14=enabled9=false;expires8=0;access8='';dirty21=false;blocked22=false
  edit24=false;rounds26.clear();wins25.clear();sessionStore21.m.clear();dlg.close();dlg.replaceChildren()
  for(const d of document.querySelectorAll('dialog'))if(d!==dlg)d.remove()
@@ -3268,7 +3215,7 @@ async function queueOwner21(op,args,nonce=crypto.randomUUID(),at=Date.now()){
    const ack=await adminPost21({...body,token:s.token})
    if(ack?.nonce!==nonce)throw Error('回執不符')
    sessionStorage.removeItem(k)
-   if(s!==admin12)throw Error('管理已鎖定')
+   if(s!==admin12)throw Error('已登出')
    return ack
   }catch(e){if(e.permanent){sessionStorage.removeItem(k);throw e}}
  }
@@ -3392,27 +3339,45 @@ async function users40(offset=0){
  const syncTime=response=>{if(response.now)offset=response.now-Date.now();return response}
  function expire(){
   clearTimeout(expiry)
-  if(p)expiry=setTimeout(()=>{p=state=null;epoch++;panel.close();navigation()},Math.max(0,p.until-Date.now()))
+  if(p)expiry=setTimeout(()=>{if(admin12)return clearOwner21();logout();navigation()},Math.max(0,p.until-Date.now()))
  }
- function account(){
-  if(adminOK())return '<strong class="identity303">'+esc(admin12.mail?.split('@')[0]||'管理者')+' · 管理者</strong>'
-  if(!p||p.until<=Date.now())return game?'':btn30('登入','login').replace('data-act="login"','onclick="openTrainer30()"')
-  return '<details id="user303"><summary><b>'+esc(p.nickname)+'</b> · '+(p.role==='admin'?'管理者':'玩家')+' ▾</summary><div>'+
-   (game?'':btn('連線大廳','openTrainer30()')+btn('個人檔案',"openTrainer30('edit')")+btn('對戰紀錄','go(5)')+
-   (p.role==='admin'?btn('開啟管理選單',"openTrainer30('manage')"):''))+btn('登出',"openTrainer30('exit')")+'</div></details>'
+ const historyKey=()=> 'mdgc:results303:'+p.id
+ function historyRows(){
+  try{const rows=JSON.parse(localStorage.getItem(historyKey())||'[]');return Array.isArray(rows)?rows.filter(r=>r&&Number.isFinite(r.at)).slice(0,50):[]}catch{return []}
+ }
+ function remember(r,me){
+  if(!p||me<0||!r.seats[1-me]||r.battle.phase!=='end')return
+  const id=r.code+'-'+r.version,b=r.battle,rows=historyRows()
+  if(rows.some(x=>x.id===id))return
+  const row={id,at:Date.now(),opponent:r.seats[1-me].nickname,result:b.winner===me?'勝利':b.winner===1-me?'落敗':'平手',score:b.resigned!=null?'認輸結束':b.wins[me]+' 比 '+b.wins[1-me]}
+  try{localStorage.setItem(historyKey(),JSON.stringify([row,...rows].slice(0,50)))}catch{say('瀏覽器無法儲存本次戰績')}
+ }
+ function account(links){
+  const user=p&&p.until>Date.now()?p:null,owner=user?.role==='admin'&&adminOK()
+  if(!owner&&!user)return game?'':btn('登入','openTrainer30()')
+  const name=esc(user?.nickname||admin12?.mail?.split('@')[0]||'管理者')
+  const actions=btn('個人資料',"openTrainer30('edit')")+btn('個人對戰紀錄',"openTrainer30('history')")
+  const personal='<section><strong>我的帳號</strong>'+actions+(owner?'':btn('登出',"openTrainer30('exit')"))+'</section>'
+  const content=owner?groups38(links).replace('<div class="groups38">','<div class="groups38">'+personal):'<div class="groups38">'+personal+'</div>'
+  return '<details id="menu7"><summary><b style="max-width:9em;overflow:hidden;text-overflow:ellipsis">'+name+'</b> · '+(owner?'管理者':'玩家')+' ▾</summary><div>'+(owner?'<time id="clock13" title="管理權限剩餘時間">'+clock13()+'</time>':'')+content+'</div></details>'
+ }
+ function logout(){
+  if(p)request('exit30').catch(()=>{})
+  p=state=null;epoch++;expire();panel?.close()
  }
  async function manage(){
   if(p?.role!=='admin')return
-  if(!p.ticket){panel.close();return signIn21()}
+  if(!p.ticket)throw Error('請重新登入')
+  const session=p
   const auth=await request('manage303',{ticket:p.ticket})
-  delete p.ticket
+  delete session.ticket
   const data=await adminPost21({op:'read21',token:auth.token})
-  await request('exit30').catch(()=>{})
-  p=state=null;epoch++;expire();panel.close()
+  if(!p||p!==session||p.until<=Date.now())return
+  epoch++;const lobby=invite()||state?.mine;if(!lobby)panel.close()
   rounds26.clear();wins25.clear();admin12=auth;private21=data;verified14=enabled9=true;access8='session';expires8=auth.until
   clearTimeout(expiry12);expiry12=setTimeout(clearOwner21,Math.max(0,auth.until-Date.now()))
   load21(structuredClone(data));enter21(3);restore21()
-  if($('#menu7'))$('#menu7').open=true
+  if(!lobby&&$('#menu7'))$('#menu7').open=true
   replayOwner21().catch(console.warn)
  }
  function fight(r,me){
@@ -3458,6 +3423,7 @@ async function users40(offset=0){
   }).join('')+'</div>':''
   const scores='<div class="box30"><small>本戰累計剩餘 HP</small><div class="flex30"><b class="grow30">'+name(0)+'　'+b.scores[0]+'</b><b>'+b.scores[1]+'　'+name(1)+'</b></div>'+b.log.map((l,i)=>'<small>第 '+(i+1)+' 回合　'+l.hp.join(' : ')+'</small>').join('')+'</div>'
   let controls=''
+  if(end)remember(r,me)
   if(end)controls='<h2>'+(b.winner<0?'平手':name(b.winner)+' 勝利')+'</h2><p>'+(b.resigned!=null?'對戰因認輸結束':'系列賽結束')+'</p>'+(me===0?btn30('再戰一場','reset','primary30')+' '+btn30('解散房間','close'):btn30('離開房間','leave'))
   else if(b.phase==='result')controls=btn30(round===2?'下一戰選角':'進入下一回合','next','primary30')+' '+quit
   else controls='<h3>'+name(b.turn)+' 出手　<span id="time303"></span></h3>'+(b.turn===me?'<label>行動能量（0～'+b.left[me]+'）<input id="power303" type="number" inputmode="numeric" min="0" max="'+b.left[me]+'" step="1"></label><p id="preview303">輸入能量預估傷害</p>'+btn30('確認出手','energy','primary30')+' ':'<p>等待對方投入行動能量…</p>')+quit
@@ -3516,7 +3482,7 @@ async function users40(offset=0){
  }
  const request=(op,fields={})=>adminPost21({op,token:p?.token,nonce:crypto.randomUUID(),at:Date.now(),...fields})
  function fail(e){
-  if(e.code==='FORBIDDEN'){p=state=null;epoch++;navigation();loginPage()}
+  if(e.code==='FORBIDDEN'){if(admin12)return clearOwner21();logout();navigation();return alert('登入已過期，請重新登入。')}
   say(({LIMIT:'嘗試次數過多，請一分鐘後再試。',PIN:'密碼不符，請重新輸入。',STALE:'資料已更新或房間已失效，請重新核對。',UNREADY:'連線服務尚未啟用。',FORBIDDEN:'登入已逾時，請重新登入。',BUSY:'服務忙碌，請稍後重試。'})[e.code]||e.message)
  }
  async function poll(){
@@ -3580,7 +3546,7 @@ async function users40(offset=0){
   try{
    if(!result.code)throw Error('登入取消')
    p=await request('playerLogin30',{origin:location.origin,code:result.code})
-   expire();navigation()
+   expire()
    let queued=[]
    try{queued=Object.keys(localStorage).filter(k=>k.startsWith(pending())).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>a.at-b.at)}catch{}
    for(const d of queued)if(d?.op==='profile30'){
@@ -3599,7 +3565,17 @@ async function users40(offset=0){
    }
    screen=invite()&&!state.mine?'join':'lobby'
    say('');render()
-  }catch(e){if(p){screen='lobby';render()}fail(e)}
+   if(p.role==='admin')await manage()
+   else navigation()
+  }catch(e){
+   if(p?.role==='admin'){
+    if(admin12)clearOwner21()
+    else{logout();navigation()}
+    alert('管理者登入未完成，請重新登入。'+e.message)
+    return
+   }
+   if(p){screen='lobby';navigation();render()}fail(e)
+  }
   finally{lock(false);schedule()}
  }
  const options=(items,v)=>items.map(([value,text])=>'<option value="'+esc(String(value))+'" '+(String(value)===String(v)?'selected':'')+'>'+esc(text)+'</option>').join('')
@@ -3609,6 +3585,12 @@ async function users40(offset=0){
   clearInterval(clock)
   const body=$t('#body30'),r=state?.mine
   const info='<div class="flex30 box30">'+face(p.avatar)+'<div class="grow30"><strong>'+esc(p.nickname)+'</strong><small>'+esc(p.title)+' · '+p.points+' 分 · '+p.wins+' 勝 '+p.losses+' 敗</small></div>'+btn30('個人檔案','edit')+btn30('登出','exit')+'</div>'
+  if(screen==='history'){
+   const rows=historyRows()
+   body.innerHTML='<div class="box30"><h3>個人對戰紀錄</h3><small>'+esc(p.nickname)+' · 此瀏覽器最近 50 場已顯示結算的連線對戰</small>'+
+    (rows.length?rows.map(r=>'<div class="flex30 box30"><div class="grow30">對手　'+esc(r.opponent)+'<small>'+new Date(r.at).toLocaleString('zh-TW')+'</small></div><strong>'+esc(r.result)+'</strong>'+esc(r.score)+'</div>').join(''):'<p>尚無本機對戰紀錄。</p>')+back()+'</div>'
+   return
+  }
   if(screen==='edit'){
    body.innerHTML='<div class="box30"><h3>個人檔案</h3><small>訓練家編號　'+esc(p.id)+'</small><p id="portrait30">'+face(p.avatar)+'</p><label>暱稱（2～16 字）<input id="nick30" maxlength="16" value="'+esc(p.nickname)+'"></label><p><label>圖鑑頭像<select id="avatar30">'+options([['','預設星章'],...Array.from(avatars,([id,m])=>[id,id+' · '+m.n])],p.avatar)+'</select></label></p>'+btn30('儲存變更','save','primary30')+' '+back()+'</div>'
    $t('#avatar30').onchange=e=>{$t('#portrait30').innerHTML=face(e.target.value)}
@@ -3656,12 +3638,12 @@ async function users40(offset=0){
   lock(true)
   clearTimeout(timer)
   try{
-   if(act==='manage')return await manage()
    if(act==='exit'){
-    try{await request('exit30')}finally{p=state=null;expire();navigation();panel.close()}
+    if(adminOK()){panel.close();logout303();return}
+    logout();navigation()
     return
    }
-   if(act==='edit'||act==='create'||act.startsWith('join')){
+   if(act==='history'||act==='edit'||act==='create'||act.startsWith('join')){
     screen=act.split('-')[0];render(act.split('-')[1]);return
    }
    if(act==='save'){
@@ -3716,7 +3698,7 @@ async function users40(offset=0){
  function open(act){
   if(!panel)init()
   if(!panel.isConnected)document.body.append(panel)
-  if($('#user303'))$('#user303').open=false
+  if($('#menu7'))$('#menu7').open=false
   if(panel.open)return
   panel.showModal()
   if(busy)return
@@ -3729,6 +3711,7 @@ async function users40(offset=0){
   if(act)return handle(act)
   render();poll()
  }
+ open.logout=logout
  open.account=account
  return open
 })()
@@ -3928,7 +3911,7 @@ async function push21(next,bg=false){
  if(dirty21){leave22=dest;return}
  if(dest)dest()
  }catch(e){blocked22=true;leave22=null;dirty21=true;problem21='未同步 · '+(e.message||'請重試');if(!bg&&$('#msg'))$('#msg').textContent=problem21}
- finally{sending8=false;if(!bg)enabled.forEach(b=>b.disabled=false);status21();if(admin12&&!adminOK())lock12()}
+ finally{sending8=false;if(!bg)enabled.forEach(b=>b.disabled=false);status21();if(admin12&&!adminOK())clearOwner21()}
 }
 async function change13(i,item,img){
  await verify12()
@@ -3943,11 +3926,11 @@ async function change13(i,item,img){
  dlg.close();track21();dex()
 }
 function verify12(){return rpc21('check21',admin12?.token||'')}
-function lock12(){
+function logout303(){
  if(adminOK()&&rounds26.has(active24)){if(!confirm('結束本輪並將已抽出項目排入同步？'))return;rounds26.delete(active24);track21()}
- if(adminOK()&&(sending8||dirty21))return exit22(lock12)
+ if(adminOK()&&(sending8||dirty21))return exit22(logout303)
  clearTimeout(auto22)
- if(edit24&&adminOK()&&!confirm('獎池尚未儲存，仍要鎖定管理？'))return
+ if(edit24&&adminOK()&&!confirm('獎池尚未儲存，仍要登出？'))return
  edit24=false
 
  if(sending8)return
@@ -3955,7 +3938,7 @@ function lock12(){
  clearTimeout(expiry12);admin12=null;verified14=false;access8='';dirty21=false
  dlg.close();if(game)navigation();else refresh21(3)
 }
-function unlock12(done){return signIn21(done)}
+function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
 document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.3 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','訪客紀錄','模擬傷害','貢獻排行']
