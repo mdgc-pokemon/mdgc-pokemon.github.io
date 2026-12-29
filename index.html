@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>MDGC 寶可夢宇宙 3.0.4.1</title><style>
 #menu7 .groups38 .lock39{display:block;border-top:1px solid #d7e3ef;padding-top:7px;margin:0}#menu7 .groups38 .lock39 button{text-align:center!important;background:#fff1ef;color:#972e29;border:1px solid #f0c8c5;border-radius:10px}
 dialog:has(#schedule39){width:min(880px,95vw)!important;max-width:96vw!important}#schedule39{color:#162e54;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#schedule39 select{width:100%;margin-top:6px}#schedule39 label{font-size:15px;font-weight:700}.rounds39{display:flex;gap:12px;overflow:auto;max-height:52dvh;padding:0 2px 12px;scroll-snap-type:x proximity}.rounds39 section{flex:1 0 232px;scroll-snap-align:start}.rounds39 h3{position:sticky;top:0;background:#18385f;color:white;font-size:16px;margin:0;padding:9px 14px;border-radius:10px}.rounds39 article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px;background:#f6f9ff;border:1px solid #d9e5f3;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}.rounds39 em{font:700 13px system-ui;color:#586987}.rounds39 b,.rounds39 em{text-align:right}.rounds39 .winner,.rounds39 .past{color:#06745b;font-weight:800}.rounds39 .next{color:#ac4b03}
 button.sound39{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;font:750 14px system-ui;padding:6px 12px;min-height:36px;color:#385070;background:#eef3f9;border:1px solid #b8c9db;white-space:nowrap;box-shadow:none}button.sound39[aria-pressed=true]{background:#d9f8eb;color:#075b4a;border-color:#6dcaad}.sound39:focus-visible,.arena16 input:focus-visible{outline:3px solid #ffcb43;outline-offset:2px}.strip16{flex-wrap:wrap;gap:5px 9px}
@@ -794,12 +794,12 @@ function originalsUI38(){
  filter.oninput=list
  filter.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(index.has(key(filter.value))){sel.value=key(filter.value);sel.onchange()}}}
  sel.onchange=()=>{
-  explicit=true;field.value=sel.value;const r=selected()
+  explicit=true;field.value=sel.value;filter.value='';const r=selected()
   preview(r)
   if(!r)return
-  const m=mapsV2[1].byId.get(r[0])
-  if(m){$('#titleMon').value=m.n;$('#mainType').value=T.indexOf(m.t);$('#extraType').value=T.indexOf(m.u)}
-  else{$('#titleMon').value=r[1]||'';$('#mainType').value='';$('#extraType').value=T.indexOf('無')}
+  const m=mapsV2[1].byId.get(key(r[0]))
+  if(m&&key(m.id)===key(r[0])){$('#titleMon').value=m.n;$('#mainType').value=T.indexOf(m.t);$('#extraType').value=T.indexOf(m.u)}
+  else if(r[1])$('#titleMon').value=r[1]
   if(clear)clear.checked=false
  }
  btn.disabled=true
@@ -808,7 +808,7 @@ function originalsUI38(){
   if(!r?.[2])return preview(r)
   if(file.files.length&&!confirm('改用這個編號的原圖並取消本次上傳？'))return
   file.value='';if(clear)clear.checked=false
-  if(key(sel.value)!==k){filter.value='';list();sel.value=k;sel.onchange()}
+  if(key(field.value)!==k||key(sel.value)!==k){filter.value='';list();sel.value=k;sel.onchange()}
   explicit=true;preview(r);$('#hint15').textContent='已選取 #'+k+'，儲存後套用。'
  }
  file.onchange=()=>{if(file.files.length&&clear)clear.checked=false}
@@ -816,11 +816,12 @@ function originalsUI38(){
  const load=async()=>{
   try{
    note.textContent='正在讀取原圖索引…'
-   const data=originals40?.token===token?originals40.rows:await rpc21('originals38',token)
+   const data=originals40?.token===token&&Date.now()-originals40.at<60000?originals40.rows:await rpc21('originals38',token)
    if(!sel.isConnected||token!==admin12?.token)return
-   originals40={token,rows:data};rows=data;index=new Map(rows.map(r=>[key(r[0]),r]))
+   if(data!==originals40?.rows)originals40={token,rows:data,at:Date.now()};rows=data;index=new Map(rows.map(r=>[key(r[0]),r]))
    list();sel.value=key(field.value);filter.disabled=sel.disabled=btn.disabled=false
    if(selected())preview(selected())
+   else if(field.value)note.textContent='找不到此完整編號的原圖，請核對型態代碼。'
   }catch{note.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='重試讀取編號';b.onclick=load;note.append(b)}
  }
  load()
@@ -832,7 +833,7 @@ function chiefList(){
  <section class="panel">
  <div class="bossTools11"><div class="row between wrap"><div>競技場_頭目</div>
  </div>
- <small>所有頭目共用一份主表。編輯與移除只影響新活動。儲存後自動同步至 Google 試算表。</small>
+ <small>所有頭目共用一份主表。編輯與移除只影響新活動。按下儲存後立即寫入 Google 試算表，確認成功後關閉視窗。</small>
  <div id="bossCheck11" role="status" aria-live="polite"></div></div>
  <div class="row wrap"><input type="search" aria-label="搜尋頭目" id="query19" placeholder="編號、名稱、屬性或備註" oninput="showChiefs(this.value)">
  <select id="filter19" aria-label="篩選頭目" onchange="showChiefs()"><option value="">全部頭目</option><option value="pending">待寫入</option><option value="missing">待配圖</option></select>
@@ -858,11 +859,56 @@ function saveChiefs(next,edited=false){
  try{if(edited)noteBossEdit();let text=JSON.stringify(next);sessionStore21.setItem(chiefKey,text);chiefText=text;chiefs=next;sessionStore21.removeItem(bossCheckKey);queueFile();return true}
  catch{if(edited&&!hadPending)sessionStore21.removeItem(bossChanges);alert('儲存空間不足，請先備份並縮小圖片。');return false}
 }
+// Keep unsaved form values outside the shared model until the batch is confirmed.
+async function submitChief304(previous,entry){
+ if(!adminOK()||sending8||loading21||pairing23||dirty21||pendingRevision21)throw Error('尚有其他變更，請先完成同步。')
+ const session=admin12,token=session.token
+ const before=remote21,oldKey=key(previous?.code)
+ const find=d=>d.rows.頭目.find(r=>key(r[0])===oldKey)
+ const media=d=>d.rows.圖片.filter(r=>r[0]==='頭目'&&key(r[1])===oldKey)
+ const normalized=x=>JSON.stringify(x,(_,v)=>typeof v==='number'?String(v):v)
+ const same=(a,b)=>normalized(a)===normalized(b)
+ let data=before
+ ++auto22;sending8=true;problem21='';status21()
+ const ticket=showSky21('正在儲存頭目與圖片關聯…')
+ try{
+  for(let attempt=0;attempt<2;attempt++){
+   if(!adminOK()||session!==admin12)throw Error('請重新登入')
+   const old=previous?find(data):null,rows=data.rows.頭目.slice()
+   if(previous&&(!old||!same(old,find(before))||!same(media(data),media(before))))throw Error('這筆頭目已被其他人修改。已保留你的輸入，請先核對雲端版本。')
+   if(entry&&rows.some(r=>r!==old&&key(r[0])===key(entry.code)))throw Error('頭目編號已存在，請使用其他編號。')
+   rows.splice(old?rows.indexOf(old):rows.length,old?1:0,...(entry?[bossFields(entry)]:[]))
+   const changes={頭目:rows},diff={chiefs:parseBossTable([bossTab(tabs9).cols,...rows])}
+   if(previous?.art||entry?.art){
+    const parts=data.rows.圖片.filter(r=>!previous||r[0]!=='頭目'||key(r[1])!==oldKey)
+    if(entry?.art)entry.art.match(/.{1,35000}/g).forEach((v,i)=>parts.push(['頭目',entry.code,i+1,v]))
+    changes.圖片=parts;diff.imageMark=imageMark12(parts)
+   }
+   let receipt
+   try{receipt=await queueOwner21('sync21',[data.rev,changes,diff])}
+   catch(err){
+    if(err.code!=='STALE'||attempt)throw err
+    data=await adminPost21({op:'read21',token,args:[data.rev]})
+    if(data.unchanged)throw Error('雲端版號保護資料不一致，未覆寫頭目。')
+    continue
+   }
+   if(!receipt.direct304||session!==admin12||!adminOK())throw Error('無法確認寫入，請重新讀取。')
+   const fresh=structuredClone(data)
+   for(const [tab,list] of Object.entries(changes))fresh.rows[tab]=list.map(row=>row.map(v=>String(v??'')))
+   Object.assign(fresh.state,diff)
+   fresh.rev=fresh.version=receipt.nonce.replaceAll('-','')
+   private21=structuredClone(fresh);load21(fresh)
+   done22='頭目已同步至 Google 試算表 · '+new Date().toLocaleTimeString('zh-TW')
+   dlg.close();chiefList();return
+  }
+ }catch(err){if(err.code==='ART_MISMATCH')originals40=null;problem21=err.message;throw err}
+ finally{sending8=false;endSky21(ticket);status21()}
+}
 function removeChief(i){
  const c=chiefs[i]
- if(!c)return alert('同步中，請稍後再試。')
- confirmEdit12('移除頭目','移除「'+c.code+' '+c.n+'」？同步後兩張分頁都會更新，現有活動不受影響。',()=>{
- if(chiefs[i]===c&&saveChiefs(chiefs.filter(x=>x!==c),true))chiefList()
+ if(!c||sending8)return
+ confirmEdit12('移除頭目','移除「'+c.code+' '+c.n+'」？現有活動不受影響。',async()=>{
+  try{if(chiefs[i]===c)await submitChief304(c,null)}catch(e){alert(e.message)}
  })
 }
 function chiefForm(i=chiefs.length){
@@ -885,13 +931,14 @@ function chiefForm(i=chiefs.length){
  $('#chiefForm').onsubmit=async e=>{
  e.preventDefault()
  const form=e.target,token=admin12?.token
- if(form.inert)return
+ if(form.inert||sending8)return
  form.inert=true
  try{
- const src=$('#dexId41').value.normalize('NFKC').trim().replace(/^#/,''),m=src&&mapsV2[1].byId.get(key(src)),code=$('#code').value.normalize('NFKC').trim(),n=$('#titleMon').value.trim(),hp=+$('#vital').value
+ const src=key($('#dexId41').value),m=src&&mapsV2[1].byId.get(src),code=$('#code').value.normalize('NFKC').trim(),n=$('#titleMon').value.trim(),hp=+$('#vital').value
  let {row:row38,explicit}=selected38()
+ if($('#filter38').value.trim()&&key($('#filter38').value)!==src)return $('#msg').textContent='請從搜尋結果選取編號，或先清空搜尋欄。'
  if(src&&!/^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(src))return $('#msg').textContent='請輸入有效的圖鑑編號。'
- if(src&&!row38&&(explicit||src!==c.id)){
+ if(src&&!row38&&(explicit||key(src)!==key(c.id))){
   const {orig}=await rpc21('art41',token,src)
   if(!form.isConnected||token!==admin12?.token)return
   if(orig)row38=[src,'',orig[0]==='dup'?'':orig[0],orig[1]]
@@ -902,9 +949,9 @@ function chiefForm(i=chiefs.length){
  if(T[$('#mainType').value]==='無')return $('#msg').textContent='請選擇有效的主屬性。'
  if(!code||code.length>24||!n||hp<1||!Number.isSafeInteger(hp)||chiefs.some((x,j)=>i!==j&&key(x.code)===key(code)))return $('#msg').textContent='請確認名稱、活力及不重複的頭目編號。'
  const entry={sheet:true,source:$('#clearArt')?.checked?'':(c.source||''),standalone:!!c.standalone,code,n,id:m?m.id:'',t:T[$('#mainType').value],u:T[$('#extraType').value],hp,rate:+$('#decay').value,note:$('#memo').value.trim(),art:$('#clearArt')?.checked?null:c.art||null}
- entry.id=m?.id||src
+ entry.id=row38?.[0]||src
  const changed=key(src)!==key(c.id)
- if(changed||explicit||$('#clearArt')?.checked){
+ if(changed||explicit||$('#clearArt')?.checked||(!c.art&&!url14(c.source)&&row38?.[2]&&c.source!=='boss:'+row38[2])){
   if(src&&!row38?.[2]&&!$('#chiefArt').files.length&&!$('#clearArt')?.checked)return $('#msg').textContent='此編號尚無唯一原圖，請另行上傳。'
   entry.art=null;entry.source='';entry.standalone=false
   if(row38?.[2]&&!$('#clearArt')?.checked){entry.source='boss:'+row38[2];entry.standalone=true}
@@ -913,8 +960,7 @@ function chiefForm(i=chiefs.length){
  if(file)try{entry.art=await resize(file);if(!goodImage12(entry.art))throw Error();entry.standalone=true;entry.source='內嵌'}catch{return $('#msg').textContent='圖片無法讀取。'}
  if(!dlg.open||!form.isConnected||token!==admin12?.token||!adminOK())return
  if(initial!==chiefText)return $('#msg').textContent='同步中或清單已變動，請稍後重新開啟。'
- const copy=chiefs.slice();copy[i]=entry
- if(saveChiefs(copy,true)){dlg.close();chiefList();await save38()}
+ await submitChief304(chiefs[i],entry)
  }catch(err){if(form.isConnected)$('#msg').textContent=err.message}
  finally{form.inert=false}
  }
@@ -1511,7 +1557,7 @@ document.addEventListener('click',e=>{const d=$('#user303');if(d&&!d.contains(e.
 function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
- $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4</strong></button>
+ $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.4.1</strong></button>
  <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
  ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
@@ -2418,7 +2464,7 @@ function ref14(s){
  return url14(link)||''
 }
 function imageTag14(m,file,explicit,local,cls,lazy){
- const sources=[...new Set([explicit,packaged21[local],file&&thumb14(file.id),file&&'https://lh3.googleusercontent.com/d/'+file.id+'=w640'].filter(url=>url&&(location.protocol!=='file:'||!/^https?:/i.test(url))))]
+ const sources=[...new Set([explicit,file&&thumb14(file.id),file&&'https://lh3.googleusercontent.com/d/'+file.id+'=w640',packaged21[local]].filter(url=>url&&(location.protocol!=='file:'||!/^https?:/i.test(url))))]
  if(!sources.length)return '<span class="noArt14">尚無配圖</span>'
  return '<img class="'+cls+'" referrerpolicy="no-referrer" '+(lazy?'loading="lazy" ':'')+'alt="'+esc(m.n)+'" src="'+esc(sources.shift())+'" data-rest="'+esc(JSON.stringify(sources))+'" data-drive="'+(file?.id||'')+'" onerror="next14(this)" onload="if(this.src.startsWith(\'blob:\'))URL.revokeObjectURL(this.src)">'
 }
@@ -3236,7 +3282,7 @@ function loadIdentity21(){
  })
  return gis21
 }
-const foreground42={originals38:'正在載入原圖索引…',art41:'正在核對圖鑑編號…',check21:'正在確認管理權限…',users40:'正在載入使用者…',visits30:'正在整理訪客紀錄…',info36:'正在載入音樂資料…',preview28:'正在核對圖片關聯…',matchItems25:'正在配對道具圖片…',mon25:'正在配對寶可夢圖片…',sync21:'正在送出管理變更…',updateUser40:'正在更新使用者…',pairDrive23:'正在更新圖片關聯…',publish36:'正在更新音樂…'}
+const foreground42={originals38:'正在載入原圖索引…',art41:'正在核對圖鑑編號…',check21:'正在確認管理權限…',users40:'正在載入使用者…',visits30:'正在整理訪客紀錄…',info36:'正在載入音樂資料…',preview28:'正在核對圖片關聯…',matchItems25:'正在配對道具圖片…',mon25:'正在配對寶可夢圖片…',sync21:'正在寫入 Google 試算表，請稍候…',updateUser40:'正在更新使用者…',pairDrive23:'正在更新圖片關聯…',publish36:'正在更新音樂…'}
 function adminPost21(request){
  const label=foreground42[request.op]
  return label?withSky42(label,()=>post42(request)):post42(request)
@@ -3247,7 +3293,7 @@ async function post42(request){
  const result=await r.json()
  if(!result.ok){
   if(result.code==='FORBIDDEN'&&request.token&&request.token===admin12?.token)clearOwner21()
-  throw Object.assign(Error(({FORBIDDEN:'此帳號未授權或登入已過期',STALE:'版本已更新，請重新核對',INVALID:'資料格式錯誤',CONFIG:'管理服務尚未設定'})[result.code]||result.message||'請稍後再試'),{code:result.code,permanent:!['SERVICE','BUSY'].includes(result.code)})
+  throw Object.assign(Error(({FORBIDDEN:'此帳號未授權或登入已過期',ART_MISMATCH:'原圖索引已變動或編號不符，請重新選取原圖',STALE:'雲端資料有變更，請核對後重試',INVALID:'資料格式錯誤',CONFIG:'管理服務尚未設定'})[result.code]||result.message||'請稍後再試'),{code:result.code,permanent:!['SERVICE','BUSY'].includes(result.code)})
  }
  return result.data
 }
@@ -3580,7 +3626,7 @@ async function users40(offset=0){
   #arena30 .cols30{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:14px}
   #arena30 :is(.team303,.arena303) img{background:linear-gradient(white,white) center/93% 94% no-repeat}
   @media(prefers-reduced-motion:no-preference){#arena30 .impact303 img{animation:strike304 .48s ease-out} @keyframes strike304{30%{filter:brightness(2) drop-shadow(0 0 18px #8ff);transform:scale(1.08)}60%{transform:translateX(-4px)}}}
-  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4</small><h2 id="title30">連線大廳</h2></div>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
+  </style><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.4.1</small><h2 id="title30">連線大廳</h2></div>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
   document.body.append(panel)
   panel.onclose=()=>{clearTimeout(timer);clearInterval(clock)}
   panel.onclick=e=>{
@@ -3905,7 +3951,7 @@ const draftKey21=()=> 'mdgc21.'+remote21.live+'.'+admin12.mail
 let auto22=0,blocked22=false,done22='',leave22=null
 function schedule22(){
  const run=++auto22
- if(!dirty21||blocked22||sending8||!adminOK())return
+ if(!dirty21||blocked22||sending8||!adminOK()||page===4)return
  // Coalesce mutations from the same action; never wait for a debounce timer.
  queueMicrotask(()=>{
   if(run!==auto22||!dirty21||blocked22||sending8||loading21||!adminOK()||game||draw24||edit24||pairing23)return
@@ -3921,7 +3967,8 @@ function exit22(next){
 function track21(){
  if(!adminOK()||!base21||(loading21&&main.inert)||game||draw24||(page===10&&rounds26.has(active24)))return
  const {notes}=changes21()
- dirty21=sending8||!!notes.length;schedule22()
+ if(sending8)return
+ dirty21=!!notes.length;schedule22()
  try{
  if(dirty21)localStorage.setItem(draftKey21(),JSON.stringify({base:remote21.rev,pools24,editing21,chiefs,events4,season,totals,teams:db.teams,dex:db.dex}))
  else if(localStorage.getItem(draftKey21())&&JSON.parse(localStorage.getItem(draftKey21())).base===remote21.rev)localStorage.removeItem(draftKey21())
@@ -3929,11 +3976,11 @@ function track21(){
  status21()
 }
 function markDirty(){queueMicrotask(track21)}
- document.addEventListener('change',()=>{if(adminOK())markDirty()})
- document.addEventListener('submit',()=>{if(adminOK())markDirty()})
+ document.addEventListener('change',e=>{if(adminOK()&&!e.target.closest?.('#chiefForm'))markDirty()})
+ document.addEventListener('submit',e=>{if(adminOK()&&e.target.id!=='chiefForm')markDirty()})
 function status21(){status38()
  const el=$("#bar21")
- if(el)el.textContent=problem21||((!MDGC_CONFIG.endpoint?'離線試玩':remote21?.live===true?'正式':'測試')+' · '+(sending8?'背景同步中…':dirty21?'待同步':done22||'已讀取 '+last21)+(adminOK()?' · 管理':''))
+ if(el)el.textContent=problem21||((!MDGC_CONFIG.endpoint?'離線試玩':remote21?.live===true?'正式':'測試')+' · '+(sending8?'正在寫入 Google 試算表…':dirty21?'待同步':done22||'已讀取 '+last21)+(adminOK()?' · 管理':''))
 }
 function archive37(draft){
  const key=draftKey21(),raw=JSON.stringify(draft),prefix=key+'.conflict.'+draft.base
@@ -4036,7 +4083,8 @@ async function push21(next,bg=false){
  ++auto22
  const sent=tables21(),edits={...editing21},token=admin12.token,enabled=Array.from(dlg.querySelectorAll('button:not(:disabled)'))
  sending8=true;problem21='';status21()
- if(!bg){if($('#msg'))$('#msg').textContent='同步中…';dlg.querySelectorAll('button').forEach(b=>b.disabled=true)}
+ if(!bg&&$('#msg'))$('#msg').textContent='同步中…'
+ const saveTicket=showSky21('正在寫入 Google 試算表…');enabled.forEach(b=>b.disabled=true)
  try{
  const state=local9();parse9([['v',1,state]],'v')
  const version=await rpc21('sync21',admin12.token,remote21.rev,clone21(changes),state)
@@ -4054,7 +4102,7 @@ async function push21(next,bg=false){
  if(dirty21){leave22=dest;schedule22();return}
  if(dest)dest()
  }catch(e){blocked22=true;leave22=null;dirty21=true;problem21='未同步 · '+(e.message||'請重試');if(!bg&&$('#msg'))$('#msg').textContent=problem21}
- finally{sending8=false;if(!bg)enabled.forEach(b=>b.disabled=false);status21();if(admin12&&!adminOK())clearOwner21()}
+ finally{endSky21(saveTicket);sending8=false;enabled.forEach(b=>b.disabled=false);status21();if(admin12&&!adminOK())clearOwner21()}
 }
 function paired41(id,name,assets,prior=[]){
  const row=[id,name,'','','','','','']
@@ -4073,7 +4121,7 @@ function chief41(c,old,id,pair,before){
  const out={...c}
  if(key(c.id)===old)out.id=id
  if(link)out.source='dex:'+id
- if(!c.art&&ref.startsWith('boss:')&&ref.slice(5)===before?.[6]){
+ if(!c.art&&ref.startsWith('boss:')&&key(c.id)===old){
   out.source=pair[6]?'boss:'+pair[6]:'dex:'+id;out.standalone=!!pair[6]
  }
  return out
@@ -4128,7 +4176,7 @@ function logout303(){
  dlg.close();if(game)navigation();else refresh21(3)
 }
 function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
-document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4 · <span id="bar21">載入中…</span></div>')
+document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.4.1 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','訪客紀錄','模擬傷害','貢獻排行']
 let group34=0,mask30=1,elapsed30=0,mark30=document.hidden?null:performance.now(),start30=Date.now()
