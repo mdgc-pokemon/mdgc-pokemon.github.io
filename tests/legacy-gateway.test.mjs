@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {catalogFromLegacy,buildLegacyRows,createLegacyGateway} from '../modules/smart-recognition/legacy-gateway.js';
+const alias=id=>String(id).replace(/^0+(?=\d)/,'');
+const config={allowedTypes:['一般','火'],dictionary:{小:'一般',大:'火'}};
+const row=['001','測試',100,'一般','',0,50,3,0,0];
+const data={rev:'r1',stamp:'s1',rows:[row],files:[['1','testfile','001.png','v1']],moves:{'1':['小','一般','大','火','','']}};
+const links=new Map([['1',['001','','','','testfile']]]);
+const catalog=catalogFromLegacy(data,alias,links);
+test('legacy adapter keeps exact stored id and legal zero',()=>{const r=catalog.records[0];assert.equal(r.id,'001');assert.equal(r.smallDamage,0);assert.equal(r.cardImageStatus,'unique');assert.equal(r.optionalState,'unknown');});
+test('legacy adapter rejects ambiguous aliases and nonmatching image link',()=>{assert.equal(catalogFromLegacy({...data,rows:[row,['1',...row.slice(1)]]},alias,links).records[0].cardImageStatus,'ambiguous');assert.equal(catalogFromLegacy(data,alias,new Map()).records[0].cardImageStatus,'ambiguous');});
+test('legacy payload only maps selected fields and exact original row',()=>{const rows=buildLegacyRows(catalog,{rows:[{id:'001',patch:{hp:'120',smallDamage:'0'}}]},config.dictionary);assert.deepEqual(rows,[[1,'1',['','120','','','0','','','',''],['','','']]]);});
+test('unsupported optional absence is rejected before transmission',()=>assert.throws(()=>buildLegacyRows(catalog,{rows:[{id:'001',patch:{optionalState:'absent'}}]},config.dictionary),/不支援/));
+test('derived move-type patch resubmits existing move name',()=>assert.equal(buildLegacyRows(catalog,{rows:[{id:'001',patch:{smallType:'一般'}}]},config.dictionary)[0][3][0],'小'));
+test('existing API adapter preserves nonce and verifies readback',async()=>{let current=catalog,sent;const gateway=createLegacyGateway({read:async()=>current,dict:config.dictionary,send:async req=>{sent=req;current={...catalog,revision:'r2',records:[{...catalog.records[0],hp:'120'}]};return {rev:'r2'};}});const req={revision:'r1',assetStamp:'s1',nonce:'testnonce',at:123,rows:[{id:'001',patch:{hp:'120'}}]};assert.equal((await gateway.save(req)).results[0].ok,true);assert.equal(sent.nonce,req.nonce);assert.equal(sent.at,123);});
+test('lost response with already verified newer revision is not replayed',async()=>{const newer={...catalog,revision:'r2',records:[{...catalog.records[0],hp:120}]};const gateway=createLegacyGateway({read:async()=>newer,dict:config.dictionary,send:async()=>{assert.fail('must not write');}});assert.equal((await gateway.save({revision:'r1',assetStamp:'s1',nonce:'n',rows:[{id:'001',patch:{hp:'120'}}]})).results[0].ok,true);await assert.rejects(gateway.save({revision:'r1',assetStamp:'s1',nonce:'n',rows:[{id:'001',patch:{hp:'121'}}]}),/版本已變更/);});

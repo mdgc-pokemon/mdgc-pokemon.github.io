@@ -32,11 +32,11 @@ function engine(){
 async function decode(uri,worker){
  const im=new Image();im.src=uri;await im.decode()
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
- canvas.width=600;canvas.height=900;ctx.fillStyle='white';ctx.fillRect(0,0,600,900);ctx.drawImage(im,0,0,600,900)
+ canvas.width=600;canvas.height=Math.max(1,Math.round(600*im.naturalHeight/im.naturalWidth));ctx.fillStyle='white';ctx.fillRect(0,0,600,canvas.height);ctx.drawImage(im,0,0,600,canvas.height);const sy=canvas.height/900
  function crop(x,y,w,h,invert=false){
-  const c=document.createElement('canvas');c.width=w;c.height=h
+  const c=document.createElement('canvas');c.width=w;c.height=Math.max(1,Math.round(h*sy))
   const g=c.getContext('2d');g.filter=invert?'grayscale(1) invert(1) contrast(300%)':'grayscale(1) contrast(240%)'
-  g.drawImage(canvas,x,y,w,h,0,0,w,h)
+  g.drawImage(canvas,x,y*sy,w,h*sy,0,0,c.width,c.height)
   return c.toDataURL()
  }
  const [body,title]=await worker.run([crop(38,534,520,229),crop(44,783,512,84,true)])
@@ -51,7 +51,7 @@ async function decode(uri,worker){
   v[9+j]=clean(m[1]);v[[4,5,7][j]]=m[2]
   if(j&&m[3])v[j===1?6:8]=m[3]
  }
- const types=await iconTypes(ctx,lines.length-i>=4?545:592)
+ const reference=document.createElement('canvas');reference.width=600;reference.height=900;const iconCtx=reference.getContext('2d',{willReadFrequently:true});iconCtx.drawImage(canvas,0,0,600,900);const types=await iconTypes(iconCtx,lines.length-i>=4?545:592)
  v[2]=types[0]||'';v[3]=types[1]||''
  return v
 }
@@ -234,4 +234,10 @@ export async function openScan313(requested){
  filter(requested)
  if(requested&&pick.value!==key(requested)){pick.selectedIndex=-1;say('沒有唯一配對的卡圖，請先檢查圖片管理。');return}
  await draw()
+}
+
+// Existing OCR worker and icon dictionary, reused by the new review interface.
+export function createLegacyRecognizer(){
+ let worker;
+ return {async recognize(uri){return decode(uri,worker||(worker=engine()));},close(){worker?.close();worker=null;}};
 }

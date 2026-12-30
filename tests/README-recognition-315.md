@@ -1,6 +1,6 @@
 # MDGC 3.0.15｜智慧辨識隔離開發
 
-本分支的 `index.html` 及原有正式 API 入口保持 3.0.14，不會自動啟用以下新功能。`tests/recognition-preview.html` 僅使用虛構資料及模擬辨識/模擬儲存，無正式 Sheet、GAS、登入憑證、實際卡圖或付費 AI。測試狀態存在同一瀏覽器的 localStorage；不要把 fixture gateway 接到正式入口。
+本文件保留早期核心開發時的測試方法。現在開發分支的主介面已整合 3.0.15；正式 main 仍不變。詳見 docs/MDGC-3.0.15.md。`tests/recognition-preview.html` 僅使用虛構資料及模擬辨識/模擬儲存，無正式 Sheet、GAS、登入憑證、實際卡圖或付費 AI。測試狀態存在同一瀏覽器的 localStorage；不要把 fixture gateway 接到正式入口。
 
 ## 試用隔離介面
 
@@ -16,4 +16,4 @@ node --test tests/*.test.mjs
 
 ## 下一階段
 
-在不執行正式 GAS 的前提下，另建立只含合成測試資料的測試環境，再核對實際 `list313/images313/save313` API 及欄位、權限和版本機制。現有 `save313` 不支援逐筆回報；新契約需後端重新設計，測試 fixture 的逐筆結果不是正式 API 規格。OCR 快取與白底等比例合成 helper 已完成；實際 Tesseract.js worker、代表卡準確率和圖片內容版本接合仍未完成。未確認的潛能狀態、合法零傷害和原始欄位不得直接寫入正式資料庫。
+已依使用者指示取消另建隔離環境。必要的單元測試仍保留；正式發布前需核對實際 `list313/images313/save313` API 及欄位、權限和版本機制。現有 `save313` 不支援逐筆回報；新契約需後端重新設計，測試 fixture 的逐筆結果不是正式 API 規格。OCR 快取與白底等比例合成 helper 已完成；實際 Tesseract.js worker、代表卡準確率和圖片內容版本接合仍未完成。未確認的潛能狀態、合法零傷害和原始欄位不得直接寫入正式資料庫。

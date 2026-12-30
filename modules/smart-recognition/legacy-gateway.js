@@ -1,0 +1,56 @@
+// Adapter for the existing administrator-only list313/images313/save313 API.
+// No new server permission or direct database endpoint is introduced.
+import {normalized,exactId,moveName} from './missing-checker.js';
+const core=['name','hp','type1','type2','smallDamage','bigDamage','bigCost','optionalDamage','optionalCost'];
+const moves=['smallMove','bigMove','optionalMove'],types=['smallType','bigType','optionalType'];
+export function catalogFromLegacy(data, aliases, links=new Map()){
+ if(!data.rev||!data.stamp||!Array.isArray(data.rows)||!Array.isArray(data.files))throw Error('INVALID_LEGACY_CATALOG');
+ const groups=new Map(),fileMap=new Map();
+ for(const row of data.rows){const k=aliases(row[0]);groups.set(k,(groups.get(k)||0)+1);}
+ for(const f of data.files){if(!fileMap.has(f[0]))fileMap.set(f[0],[]);fileMap.get(f[0]).push(f);}
+ const records=data.rows.map((row,index)=>{
+  const id=exactId(row[0]),k=aliases(id),files=fileMap.get(k)||[],f=files[0],link=links.get(k);
+  const unique=groups.get(k)===1&&files.length===1&&f[1]&&f[1]!=='dup'&&link?.[4]===f[1]&&exactId(link[0])===id;
+  const r={id,legacyKey:k,rowNumber:index+1,cardImageStatus:unique?'unique':files.length?'ambiguous':'missing',cardImageId:unique?f[1]:'',contentVersion:unique?String(f[3]||data.stamp):''};
+  core.forEach((field,j)=>r[field]=row[j+1]??'');
+  const v=data.moves?.[k]||[];moves.forEach((field,j)=>{r[field]=v[2*j]||'';r[types[j]]=v[2*j+1]||'';});
+  r.optionalState=r.optionalMove||+r.optionalDamage||+r.optionalCost?'present':'unknown';
+  return r;
+ });
+ return {revision:data.rev,assetStamp:data.stamp,records};
+}
+const matches=(r,patch)=>r&&Object.entries(patch).every(([k,v])=>normalized(r[k])===normalized(v));
+export function buildLegacyRows(catalog,request,dict){
+ if(request.rows.length<1||request.rows.length>30)throw Error('每次最多儲存 30 張，請分批確認。');
+ const seen=new Set(), by=new Map(catalog.records.map(r=>[r.id,r]));
+ return request.rows.map(({id,patch})=>{
+  const r=by.get(id);if(seen.has(id)||!r||r.cardImageStatus!=='unique')throw Error('CARD_CHANGED');seen.add(id);
+  for(const [k,v] of Object.entries(patch)){
+   if(core.includes(k)||moves.includes(k))continue;
+   if(types.includes(k)){const n=moveName(patch[moves[types.indexOf(k)]]||r[moves[types.indexOf(k)]]);if(dict[n]===v)continue;}
+   // The deployed backend has no explicit absence column or independent type setter.
+   if(k==='optionalState'&&v==='present'&&(patch.optionalMove||r.optionalMove||+(patch.optionalCost||r.optionalCost)))continue;
+   throw Error('現行後端不支援直接儲存欄位：'+k);
+  }
+  return [r.rowNumber,r.legacyKey,core.map(k=>Object.hasOwn(patch,k)?patch[k]:''),moves.map((k,j)=>Object.hasOwn(patch,k)?patch[k]:Object.hasOwn(patch,types[j])?r[k]:'')];
+ });
+}
+export function createLegacyGateway({read,send,recognize,dict,refresh}){
+ return {list:read,recognize,async save(req){
+  const before=await read();
+  if(before.assetStamp!==req.assetStamp)throw Error('圖片索引已更新，停止寫入，請核對草稿。');
+  const results=c=>req.rows.map(({id,patch})=>({id,ok:!!matches(c.records.find(r=>r.id===id),patch),code:'UNVERIFIED'}));
+  if(before.revision!==req.revision){
+   // A lost response may have committed. Verify only; never replay against a newer revision.
+   const verified=results(before);
+   if(!verified.every(x=>x.ok))throw Error('資料版本已變更，部分內容無法確認；保留原請求，請管理者核對。');
+   await refresh?.();return {nonce:req.nonce,revision:before.revision,results:verified};
+  }
+  const rows=buildLegacyRows(before,req,dict);
+  const ack=await send({op:'save313',stamp:req.assetStamp,rev:req.revision,rows,nonce:req.nonce,at:req.at});
+  const after=await read();
+  if(!ack?.rev||ack.rev!==after.revision||after.assetStamp!==req.assetStamp)throw Error('儲存回讀版本不符，請核對，不自動重送。');
+  await refresh?.();
+  return {nonce:req.nonce,revision:after.revision,results:results(after)};
+ }};
+}
