@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {catalogFromLegacy,buildLegacyRows,createLegacyGateway} from '../modules/smart-recognition/legacy-gateway.js';
+import {healthReport,filterRecords,exportRows,toCsv,parseCsv,planChanges,restorePlan} from '../modules/dex-tools/core.js';
+const alias=id=>String(id).replace(/^0+(?=\d)/,'');
+const config={allowedTypes:['一般','火'],dictionary:{小:'一般',大:'火'}};
+const row=['001','測試',100,'一般','',0,50,3,0,0];
+const data={rev:'r1',stamp:'s1',rows:[row],files:[['1','testfile','001.png','v1']],moves:{'1':['小','一般','大','火','','']}};
+const links=new Map([['1',['001','','','','testfile']]]);
+const catalog=catalogFromLegacy(data,alias,links);
+test('health report detects duplicate IDs and shared image',()=>{const rows=[catalog.records[0],{...catalog.records[0],id:'1'}];const report=healthReport(rows,config,alias);assert.ok(report.every(r=>r.flags.includes('別名衝突')&&r.flags.includes('重複卡圖')));});
+test('advanced filter combines exact HP boundary, name or move, type',()=>{assert.equal(filterRecords(catalog.records,{query:'大',type:'一般',minHp:'100',maxHp:'100'}).length,1);assert.equal(filterRecords(catalog.records,{minHp:'101'}).length,0);});
+test('export excludes internal image IDs and CSV neutralizes formulas',()=>{const record={...catalog.records[0],name:'=BAD()'};assert.equal(Object.hasOwn(exportRows([record])[0],'cardImageId'),false);const csv=toCsv([record]);assert.equal(parseCsv(csv)[0].name,"'=BAD()");assert.equal(parseCsv(csv)[0].id,'001');});
+test('batch plan previews exact fields and rejects duplicate or invalid edits',()=>{const plan=planChanges(catalog.records,[{id:'001',hp:'120'}],config);assert.deepEqual(plan,[{id:'001',patch:{hp:'120'},before:{hp:100}}]);assert.throws(()=>planChanges(catalog.records,[{id:'001',hp:'0'}],config));assert.throws(()=>planChanges(catalog.records,[{id:'001',hp:'120'},{id:'001',hp:'130'}],config));});
+test('precise restore refuses concurrent modifications or original empty value',()=>{const h={rows:[{id:'001',ok:true,patch:{hp:'120'},before:{hp:100}}]};assert.deepEqual(restorePlan(h,[{...catalog.records[0],hp:120}]),[{id:'001',hp:100}]);assert.throws(()=>restorePlan(h,catalog.records));assert.throws(()=>restorePlan({rows:[{...h.rows[0],before:{hp:''}}]},[{...catalog.records[0],hp:120}]));});
