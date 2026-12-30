@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {printPlan,layoutPosition,makeCardDraft,validateCard,clampTransform,crc32,zipStore} from '../modules/card-studio/core.js';
+test('17 print copies result in 16+1 slots and centered exact mm',()=>{assert.deepEqual(printPlan([{count:17}]).map(p=>p.length),[16,1]);assert.equal(layoutPosition(0).x,9.75);assert.ok(Math.abs(layoutPosition(0).y-10.916)<.001);assert.equal(layoutPosition(15).x,152.625);});
+test('invalid print counts fail closed',()=>{assert.throws(()=>printPlan([{count:0}]));assert.throws(()=>printPlan([{count:100}]));assert.throws(()=>printPlan(Array(6).fill({count:99})));});
+test('card draft validates HP, ID, template and bounded transform',()=>{const d=makeCardDraft({id:'001',name:'測試',hp:120});assert.equal(validateCard(d),d);assert.equal(clampTransform({scale:10,rotation:-900}).scale,4);assert.throws(()=>validateCard({...d,hp:'0'}));});
+test('ZIP store has valid CRC and signatures',async()=>{const bytes=new TextEncoder().encode('123456789');assert.equal(crc32(bytes),0xcbf43926);const z=new Uint8Array(await zipStore([{name:'test.txt',bytes}]).arrayBuffer());const d=new DataView(z.buffer);assert.equal(d.getUint32(0,true),0x04034b50);assert.equal(d.getUint32(z.length-22,true),0x06054b50);});
