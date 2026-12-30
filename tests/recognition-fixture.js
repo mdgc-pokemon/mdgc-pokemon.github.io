@@ -1,0 +1,13 @@
+export const fixtureConfig={allowedTypes:['一般','火','水','草'],dictionary:{'測試小招':'一般','測試火招':'火','測試水招':'水','測試潛能':'草'}};
+const base={name:'測試甲',hp:100,type1:'火',type2:'',smallDamage:0,bigDamage:35,bigCost:2,smallMove:'測試小招',smallType:'一般',bigMove:'測試火招',bigType:'火',optionalState:'absent',optionalDamage:0,optionalCost:0,optionalMove:'',optionalType:'',cardImageStatus:'unique'};
+export const fixtureRecords=[{...base,id:'001',name:'測試甲',hp:'',smallType:'',cardImageId:'fixture-001'},{...base,id:'001_alt',name:'測試乙',type1:'水',bigMove:'',bigType:'',optionalState:'unknown',cardImageId:'fixture-001-alt'},{...base,id:'003',name:'測試丙',cardImageId:'fixture-003'},{...base,id:'004',name:'測試丁',hp:'',cardImageStatus:'missing',cardImageId:''}];
+const guesses={'001':{hp:'120',smallMove:'測試小招＊'},'001_alt':{bigMove:'測試水招',optionalState:'absent'},'003':{hp:'110'}};
+const copy=x=>structuredClone(x);
+export function createFixtureGateway({delay=0,records=fixtureRecords,failIds=[],loseFirstReceipt=false,storage=null}={}){
+ const key='mdgc:315:fixture-server';let state={revision:1,records:copy(records),receipts:{},writes:0};
+ if(storage?.getItem(key)){state=JSON.parse(storage.getItem(key));}
+ const persist=()=>storage?.setItem(key,JSON.stringify(state));const sleep=()=>new Promise(r=>setTimeout(r,delay));let lost=false;
+ return {async list(){await sleep();return {revision:'fixture-r'+state.revision,assetStamp:'fixture-a1',records:copy(state.records)};},async recognize({id,assetStamp,cardImageId}){await sleep();if(assetStamp!=='fixture-a1'||!state.records.some(r=>r.id===id&&r.cardImageId===cardImageId&&r.cardImageStatus==='unique'))throw Error('STALE_ASSET');return {id,assetStamp,suggestions:copy(guesses[id]||{})};},async save(req){await sleep();if(Object.hasOwn(state.receipts,req.nonce)){const prior=state.receipts[req.nonce];if(JSON.stringify(prior.req)!==JSON.stringify(req))throw Error('NONCE_REUSE');return copy(prior.receipt);}
+  if(req.assetStamp!=='fixture-a1'||req.revision!=='fixture-r'+state.revision)throw Error('STALE_REVISION');const results=[];for(const {id,patch} of req.rows){const r=state.records.find(r=>r.id===id);if(!r||failIds.includes(id)){results.push({id,ok:false,code:'FIXTURE_REJECTED'});continue;}Object.assign(r,patch);results.push({id,ok:true});state.writes++;}
+  if(results.some(r=>r.ok))state.revision++;const receipt={nonce:req.nonce,revision:'fixture-r'+state.revision,results};state.receipts[req.nonce]={req:copy(req),receipt:copy(receipt)};persist();if(loseFirstReceipt&&!lost){lost=true;throw Error('SIMULATED_TIMEOUT');}return receipt;},getWriteCount(){return state.writes;}};
+}
