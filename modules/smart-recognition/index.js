@@ -1,5 +1,5 @@
 import {createRecognitionWorkflow} from './workflow.js';
-import {catalogFromLegacy,createLegacyGateway} from './legacy-gateway.js';
+import {catalogFromLegacy,createLegacyGateway,reviewCatalog} from './legacy-gateway.js?fix=317b';
 import {createOcrEngine} from './ocr-engine.js';
 import {createLegacyRecognizer} from '../dex-recognition.js';
 import {FIELDS,normalized} from './missing-checker.js';
@@ -7,11 +7,31 @@ const fields=['名稱','HP','屬性一','屬性二','小招傷害','大招傷害
 export async function openRecognition315(host,requested=''){
  host.show('智慧辨識中心','<section id="recognition315"><p role="status">讀取圖鑑與圖片索引…</p></section>');
  const root=host.dialog.querySelector('#recognition315'),status=()=>root.querySelector('[role=status]'),say=s=>{if(root.isConnected)status().textContent=s;};
- let raw=await host.readLegacy();const dict=raw.dict||await host.dictionary();
+ const first=await host.readLegacy();
+ if(!root.isConnected||!host.dialog.open)return;
+ const adapt=data=>reviewCatalog(catalogFromLegacy(data,host.alias,host.links()));
+ let catalog=adapt(first),initial=true;
+ const target=requested==='!unscanned'?'':normalized(requested);
+ function showIssue(id,record){
+  const link=host.links().get(host.alias(id));
+  const missing=!record||record.cardImageStatus==='missing';
+  const name=record?.name||(normalized(link?.[0])===id?link?.[1]:'');
+  const text=catalog.blocked.has(id)?'圖鑑編號重複或格式無效，請核對該編號。':
+   missing&&normalized(link?.[0])===id&&!link[4]&&link[6]?'目前只有角色原圖，請先在圖片管理配對相同編號的卡牌圖，再進行辨識。':
+   !record?'找不到完全相符的圖鑑編號，請核對圖鑑及圖片配對。':
+   missing?'尚未找到卡牌圖，請至圖片管理核對。':'卡圖配對不唯一或與索引不符，請至圖片管理核對。';
+  say('#'+id+' '+(name||'')+' · '+text);
+ }
+ const requestedRow=target&&catalog.records.find(r=>r.id===target);
+ if(target&&(!requestedRow||requestedRow.cardImageStatus!=='unique')){
+  showIssue(target,requestedRow);
+  if(host.openImages){const b=document.createElement('button');b.textContent='開啟圖片管理';b.onclick=host.openImages;root.append(b);}
+  return;
+ }
+ const dict=first.dict||await host.dictionary();
  const worker=createLegacyRecognizer();let closed=false;
  const close=()=>{closed=true;worker.close();};host.dialog.addEventListener('close',close,{once:true});
- const read=async()=>{raw=await host.readLegacy();return catalogFromLegacy(raw,host.alias,host.links());};
- let catalog=catalogFromLegacy(raw,host.alias,host.links()),initial=true;
+ const read=async()=>adapt(await host.readLegacy());
  const getCard=id=>catalog.records.find(r=>r.id===id);
  const pictures=new Map();
  const image=async id=>{const rec=getCard(id);if(!rec||rec.cardImageStatus!=='unique')throw Error('沒有唯一配對卡圖');const k=JSON.stringify([catalog.assetStamp,rec.cardImageId,rec.contentVersion]);if(!pictures.has(k)){if(pictures.size>=2)pictures.delete(pictures.keys().next().value);const pending=host.send({op:'images313',stamp:catalog.assetStamp,ids:[rec.legacyKey]}).then(out=>{if(typeof out?.[0]!=='string'||!/^data:image\//.test(out[0]))throw Error('無法取得卡圖');return out[0];});pictures.set(k,pending);pending.catch(()=>pictures.delete(k));}return pictures.get(k);};
@@ -20,6 +40,7 @@ export async function openRecognition315(host,requested=''){
  const w=createRecognitionWorkflow({gateway,storage:host.storage,accountScope:host.scope,config:{allowedTypes:host.types,dictionary:dict}});
  try{await w.init();}catch(e){
   if(!root.isConnected)return;
+  if(!['STALE_DRAFT','CORRUPT_DRAFT'].includes(e.message)&&!(e instanceof SyntaxError)){say('圖鑑載入失敗，請重新讀取圖鑑。原有草稿已保留。');return;}
   const keys=['single','batch'].map(m=>'mdgc:recognition:315:'+encodeURIComponent(host.scope+':'+m));
   const drafts=keys.map(k=>[k,host.storage.getItem(k)]).filter(([,v])=>v);
   say('無法載入草稿：'+e.message+'。可匯出原始草稿；未完成寫入不得直接清除。');
@@ -31,7 +52,7 @@ export async function openRecognition315(host,requested=''){
  function entries(){return w.list(mode,$('rquery').value).filter(r=>{const c=getCard(r.id);return !$('runscanned').checked||c.cardImageStatus==='unique'&&!ocr.cached({cardImageId:c.cardImageId,assetStamp:catalog.assetStamp,contentVersion:c.contentVersion});})} function list(){const entriesList=entries(),state=w.status();$('rlist').replaceChildren(...entriesList.map(r=>new Option(r.id+' '+r.name+' · '+({confirmed:'已確認',skipped:'已略過','needs-review':'待重審'}[r.status]||'待處理'),r.id)));if(active&&entriesList.some(r=>r.id===active.id))$('rlist').value=active.id;else $('rlist').selectedIndex=-1;$('rstats').textContent=entriesList.length+' 張 · 已確認 '+state[mode].confirmed+' · 略過 '+state[mode].skipped+' · 待重審 '+state[mode].needsReview;for(const b of root.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));$('rsave').hidden=mode!=='batch';$('rretry').hidden=!state.pending;for(const id of ['rprev','rnext','rskip'])$(id).hidden=mode!=='batch';$('rconfirm').textContent=mode==='single'?'儲存至圖鑑':'確認並下一張';lock();}
  function lock(){const pending=!!w.status().pending,blocked=busy||pending;for(const el of root.querySelectorAll('button,input,select'))el.disabled=blocked;$('rretry').disabled=busy||!pending;$('rsave').disabled=blocked||!w.status().batch.confirmed;$('rconfirm').disabled=$('rocr').disabled=blocked||!active?.check.hasCardImage;}
  function editor(){const v=active;$('rfields').replaceChildren();if(!v)return;for(const [i,k] of FIELDS.entries()){const row=document.createElement('label');row.className='rfield';const label=document.createElement('span');label.textContent=fields[i];const old=document.createElement('small');old.textContent=normalized(v.record[k])||'—';const input=document.createElement('input');input.dataset.field=k;input.value=v.staged?.[k]??v.raw?.[k]??'';input.placeholder='留白保留';if(k==='optionalState'||k.endsWith('Type')&&!['type1','type2'].includes(k)){input.readOnly=true;input.title='由既有招式資料庫或正式資料結構決定';}const check=document.createElement('input');check.type='checkbox';check.dataset.approve=k;check.setAttribute('aria-label','確認取代'+fields[i]);row.append(label,old,input,check);$('rfields').append(row);}lock();}
- async function select(id){const n=++epoch;active=w.select(mode,id);editor();list();$('rpic').removeAttribute('src');if(active.check.hasCardImage){try{const uri=await image(id);if(n===epoch&&root.isConnected)$('rpic').src=uri;}catch(e){say(e.message);}}else say('缺少唯一卡圖，請至圖片管理。');}
+ async function select(id){const n=++epoch;active=w.select(mode,id);editor();list();$('rpic').removeAttribute('src');if(active.check.hasCardImage){try{const uri=await image(id);if(n===epoch&&root.isConnected)$('rpic').src=uri;}catch(e){say(e.message);}}else showIssue(id,active.record);}
  async function work(fn){if(busy)return;busy=true;lock();try{await (globalThis.mdgcWait||((_,task)=>task()))('正在處理辨識資料',fn);}catch(e){say(({CONFIRM_DIFFERENCES:'請勾選確認取代的欄位。',OTHER_MODE_HAS_DRAFT:'另一模式尚有草稿，請先完成。',INVALID_FIELDS:'欄位無效，請修正。',EMPTY_PATCH:'沒有變更。'})[e.message]||e.message);}finally{busy=false;if(root.isConnected){list();lock();}}}
  async function next(delta){const items=entries(),i=items.findIndex(r=>r.id===active?.id),target=items[i+delta];if(target)await select(target.id);else say('已到清單邊界。');}
  async function submit(m){if(!confirm('確定將已確認欄位寫入現有圖鑑？'))return;const receipt=await w.submit(m);active=null;editor();$('rpic').removeAttribute('src');say('回讀驗證：成功 '+receipt.results.filter(r=>r.ok).length+' 筆，待重審 '+receipt.results.filter(r=>!r.ok).length+' 筆。');}
@@ -40,5 +61,5 @@ export async function openRecognition315(host,requested=''){
  $('rocr').onclick=()=>work(async()=>{say('辨識中…');active=await w.recognize({force:!!active.raw});editor();say('請核對辨識建議，留白保留原有資料。');});
  $('rconfirm').onclick=()=>work(async()=>{const edits={},approve=[];for(const e of root.querySelectorAll('[data-field]'))if(!e.readOnly)edits[e.dataset.field]=e.value;for(const e of root.querySelectorAll('[data-approve]:checked'))approve.push(e.dataset.approve);for(const p of ['small','big','optional'])if(edits[p+'Move']&&dict[edits[p+'Move']])edits[p+'Type']=dict[edits[p+'Move']];if(mode==='batch'&&w.status().batch.confirmed>=30&&w.list('batch').find(r=>r.id===active?.id)?.status!=='confirmed')throw Error('請先儲存目前 30 張。');w.confirm(edits,approve);if(mode==='single')await submit(mode);else{await next(1);say('已暫存，尚未寫入圖鑑。');}});
  $('rskip').onclick=()=>work(async()=>{w.skip();await next(1);});$('rprev').onclick=()=>work(()=>next(-1));$('rnext').onclick=()=>work(()=>next(1));$('rsave').onclick=()=>work(()=>submit('batch'));$('rretry').onclick=()=>work(()=>submit(w.status().pending.mode));
- if(requested==='!unscanned')$('runscanned').checked=true;list();if(requested&&requested!=='!unscanned'){if(w.list('single').some(r=>r.id===requested))await work(()=>select(requested));else say('查無精確編號。');}
+ if(requested==='!unscanned')$('runscanned').checked=true;list();if(w.status().pending)say('上次儲存尚未核對，請先核對未完成儲存。');else if(target)await work(()=>select(target));else if(catalog.blocked.size)say('已略過 '+catalog.blocked.size+' 個重複或格式無效的編號，請至進階圖鑑管理核對。');
 }

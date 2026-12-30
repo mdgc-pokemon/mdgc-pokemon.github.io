@@ -6,9 +6,10 @@ const moves=['smallMove','bigMove','optionalMove'],types=['smallType','bigType',
 export function catalogFromLegacy(data, aliases, links=new Map()){
  if(!data.rev||!data.stamp||!Array.isArray(data.rows)||!Array.isArray(data.files))throw Error('INVALID_LEGACY_CATALOG');
  const groups=new Map(),fileMap=new Map();
- for(const row of data.rows){const k=aliases(row[0]);groups.set(k,(groups.get(k)||0)+1);}
+ for(const row of data.rows){if(!Array.isArray(row))continue;const k=aliases(row[0]);groups.set(k,(groups.get(k)||0)+1);}
  for(const f of data.files){if(!fileMap.has(f[0]))fileMap.set(f[0],[]);fileMap.get(f[0]).push(f);}
- const records=data.rows.map((row,index)=>{
+ const records=data.rows.flatMap((row,index)=>{
+  if(!Array.isArray(row)||!exactId(row[0]))return [];
   const id=exactId(row[0]),k=aliases(id),files=fileMap.get(k)||[],f=files[0],link=links.get(k);
   const unique=groups.get(k)===1&&files.length===1&&f[1]&&f[1]!=='dup'&&link?.[4]===f[1]&&exactId(link[0])===id;
   const r={id,legacyKey:k,rowNumber:index+1,cardImageStatus:unique?'unique':files.length?'ambiguous':'missing',cardImageId:unique?f[1]:'',contentVersion:unique?String(f[3]||data.stamp):''};
@@ -18,6 +19,16 @@ export function catalogFromLegacy(data, aliases, links=new Map()){
   return r;
  });
  return {revision:data.rev,assetStamp:data.stamp,records};
+}
+// Keep source row numbers intact. Exclude every occurrence of an ambiguous ID.
+export function reviewCatalog(data){
+ const counts=new Map(),blocked=new Set();
+ for(const {id} of data.records)counts.set(id,(counts.get(id)||0)+1);
+ const records=data.records.filter(({id})=>{
+  if(counts.get(id)!==1||!id||id in Object.prototype||!/^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(id)){blocked.add(id);return false;}
+  return true;
+ });
+ return {...data,records,blocked};
 }
 const matches=(r,patch)=>r&&Object.entries(patch).every(([k,v])=>normalized(r[k])===normalized(v));
 export function buildLegacyRows(catalog,request,dict){

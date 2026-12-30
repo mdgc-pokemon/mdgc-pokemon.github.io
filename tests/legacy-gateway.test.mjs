@@ -13,3 +13,18 @@ test('unsupported optional absence is rejected before transmission',()=>assert.t
 test('derived move-type patch resubmits existing move name',()=>assert.equal(buildLegacyRows(catalog,{rows:[{id:'001',patch:{smallType:'一般'}}]},config.dictionary)[0][3][0],'小'));
 test('existing API adapter preserves nonce and verifies readback',async()=>{let current=catalog,sent;const gateway=createLegacyGateway({read:async()=>current,dict:config.dictionary,send:async req=>{sent=req;current={...catalog,revision:'r2',records:[{...catalog.records[0],hp:'120'}]};return {rev:'r2'};}});const req={revision:'r1',assetStamp:'s1',nonce:'testnonce',at:123,rows:[{id:'001',patch:{hp:'120'}}]};assert.equal((await gateway.save(req)).results[0].ok,true);assert.equal(sent.nonce,req.nonce);assert.equal(sent.at,123);});
 test('lost response with already verified newer revision is not replayed',async()=>{const newer={...catalog,revision:'r2',records:[{...catalog.records[0],hp:120}]};const gateway=createLegacyGateway({read:async()=>newer,dict:config.dictionary,send:async()=>{assert.fail('must not write');}});assert.equal((await gateway.save({revision:'r1',assetStamp:'s1',nonce:'n',rows:[{id:'001',patch:{hp:'120'}}]})).results[0].ok,true);await assert.rejects(gateway.save({revision:'r1',assetStamp:'s1',nonce:'n',rows:[{id:'001',patch:{hp:'121'}}]}),/版本已變更/);});
+import {reviewCatalog} from '../modules/smart-recognition/legacy-gateway.js';
+test('blank and duplicate unrelated IDs cannot block 428m or change its save row',()=>{
+ const input={...data,rows:[[],null,['123'],['１２３'],['constructor'],['428'],['428m','測試']],files:[['428m','m-file','428m.png','v1']]};
+ const c=reviewCatalog(catalogFromLegacy(input,alias,new Map([['428m',['428m','','','','m-file']]])));
+ assert.deepEqual(c.records.map(r=>r.id),['428','428m']);
+ assert.deepEqual([...c.blocked],['123','constructor']);
+ assert.equal(buildLegacyRows(c,{rows:[{id:'428m',patch:{hp:'200'}}]},config.dictionary)[0][0],7);
+ assert.throws(()=>buildLegacyRows(c,{rows:[{id:'123',patch:{hp:'200'}}]},config.dictionary));
+});
+test('original alone never borrows the base card for 428m',()=>{
+ const c=reviewCatalog(catalogFromLegacy({...data,rows:[['428'],['428m']],files:[['428','base-file']]},alias,new Map([['428',['428','','','','base-file']],['428m',['428m','','','','','','art']]])));
+ assert.equal(c.records[0].cardImageStatus,'unique');
+ assert.equal(c.records[1].cardImageStatus,'missing');
+ assert.throws(()=>buildLegacyRows(c,{rows:[{id:'428m',patch:{hp:'200'}}]},config.dictionary));
+});

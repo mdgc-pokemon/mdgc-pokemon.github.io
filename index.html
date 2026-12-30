@@ -3283,11 +3283,11 @@ async function adminHost315(){
  const readLegacy=async()=>{const d=await send({op:'list313',known:remote21.rev});if(!d.rows){if(d.rev!==remote21.rev)throw Error('資料已更新，請重新讀取');d.rows=remote21.rows.寶可夢圖鑑;d.moves=remote21.moves313||{}}else if(!d.moves){const fresh=await rpc21('read21',token);if(fresh.rev!==d.rev)throw Error('版本已更新');d.moves=fresh.moves313||{}}return d}
  const refresh=async()=>{assert();const fresh=await rpc21('read21',token);assert();load21(fresh);dex314.dict=null}
  dlg.addEventListener('close',()=>{if(page===2&&adminOK()&&!dirty21)dex()},{once:true})
- return {show:pop,dialog:dlg,scope,storage:localStorage,types:T.slice(0,-1),alias:key,links:()=>links23,send,readLegacy,dictionary:dictionary314,refresh}
+ return {show:pop,dialog:dlg,scope,storage:localStorage,types:T.slice(0,-1),alias:key,links:()=>links23,openImages:()=>{dlg.close();assets314()},send,readLegacy,dictionary:dictionary314,refresh}
 }
 function launchScan313(...args){return mdgcWait('正在載入智慧辨識中心',()=>launchScan313Work(...args))}
 async function launchScan313Work(id=''){
- try{await (await import('./modules/smart-recognition/index.js')).openRecognition315(await adminHost315(),id)}
+ try{await (await import('./modules/smart-recognition/index.js?fix=317b')).openRecognition315(await adminHost315(),id)}
  catch(e){alert(e.message)}
 }
 function launchStudio316(...args){return mdgcWait('正在開啟製卡與列印中心',()=>launchStudio316Work(...args))}
@@ -3308,49 +3308,63 @@ async function launchDex317Work(){
 (() => {
  const style=document.createElement('style');
  style.textContent=`
- @keyframes mdgcTap{from{outline:3px solid #58c9ff;outline-offset:0}to{outline:3px solid transparent;outline-offset:6px}}
  @keyframes mdgcSpin{to{transform:rotate(360deg)}}
- .mdgc-tap{animation:mdgcTap .36s ease-out!important}
- #mdgc-wait{position:fixed;inset:auto auto calc(22px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;box-sizing:border-box;width:max-content;max-width:92vw;z-index:2147483647;display:flex;align-items:center;gap:12px;background:#102d49;color:white;border:1px solid #87c9ed;border-radius:16px;padding:12px 18px;box-shadow:0 5px 22px #001d3744;font:600 15px/1.5 system-ui,sans-serif;pointer-events:none}
- #mdgc-wait::before{content:'';flex:none;width:17px;height:17px;border:3px solid #ffffff45;border-top-color:#75e5ff;border-radius:50%;animation:mdgcSpin .8s linear infinite}
- @media(prefers-reduced-motion:reduce){.mdgc-tap{animation:none!important;outline:2px solid #58c9ff!important}#mdgc-wait::before{animation:none}}
+ button[data-mdgc-busy],[role=button][data-mdgc-busy]{cursor:progress!important}
+ .mdgc-indicator{display:inline-block!important;box-sizing:border-box!important;width:.95em!important;height:.95em!important;flex:0 0 .95em;margin-inline-start:.38em;vertical-align:-.12em;border:2px solid currentColor!important;border-inline-end-color:transparent!important;border-radius:50%!important;animation:mdgcSpin .75s linear infinite!important;pointer-events:none}
+ input[data-mdgc-busy]{cursor:progress!important;opacity:.7}
+ @media(prefers-reduced-motion:reduce){.mdgc-indicator{animation:none!important}}
  `;
  document.head.append(style);
- const taps=new WeakMap(),jobs=new Map();
- let note,clock;
- document.addEventListener('click',event=>{
-  const b=event.target.closest?.('button,[role="button"],input[type="submit"],input[type="button"]');
-  if(!b||b.disabled)return;
-  clearTimeout(taps.get(b));b.classList.add('mdgc-tap');
-  taps.set(b,setTimeout(()=>b.classList.remove('mdgc-tap'),380));
- },true);
- function render(){
-  const now=Date.now(),job=[...jobs.values()].reverse().find(j=>now-j.start>=250);
-  if(!job||document.querySelector('#sky21')){note?.remove();note=null;return;}
-  if(!note){
-   note=document.createElement('div');note.id='mdgc-wait';note.setAttribute('role','status');
-   if(note.showPopover)note.setAttribute('popover','manual');
-   document.body.append(note);
-   try{note.showPopover?.()}catch{note.removeAttribute('popover')}
-  }
-  const age=now-job.start;
-  const message=job.label+(age>=15000?'，耗時較久，請勿重複送出':age>=5000?'，仍在處理中…':'…');
-  if(note.textContent!==message)note.textContent=message;
+ const active=new WeakMap();
+ let trigger=null;
+ function remember(button){
+  trigger=button;
+  setTimeout(()=>{if(trigger===button)trigger=null},0);
  }
- window.mdgcWait=async(label,work)=>{
-  const id=Symbol();jobs.set(id,{label,start:Date.now()});
-  if(!clock)clock=setInterval(render,125);
-  try{return await work()}finally{
-   jobs.delete(id);if(!jobs.size){clearInterval(clock);clock=null}
-   render();
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('button,[role="button"],input[type="submit"],input[type="button"]');
+  if(b&&active.has(b)){e.preventDefault();e.stopImmediatePropagation();return}
+  remember(b);
+ },true);
+ document.addEventListener('submit',e=>remember(e.submitter),true);
+ function begin(label,b=trigger){
+  if(!b?.isConnected)return ()=>{};
+  let job=active.get(b);
+  if(!job){
+   const spin=document.createElement('span');
+   spin.className='mdgc-indicator';spin.setAttribute('aria-hidden','true');
+   job={count:0,spin,old:b.getAttribute('aria-busy'),title:b.getAttribute('title'),label:b.getAttribute('aria-label'),value:b.value};
+   active.set(b,job);
+   b.setAttribute('aria-busy','true');
+   job.timer=setTimeout(()=>{
+    b.setAttribute('data-mdgc-busy','');
+    b.setAttribute('title',label+'…');b.setAttribute('aria-label',label+'…');
+    if(b.tagName==='INPUT'){b.value='處理中…';return}
+    b.append(spin);
+    job.observer=new MutationObserver(()=>{if(!b.contains(spin))b.append(spin)});
+    job.observer.observe(b,{childList:true});
+   },120);
   }
+  job.count++;
+  return ()=>{
+   if(--job.count)return;
+   clearTimeout(job.timer);job.observer?.disconnect();job.spin.remove();active.delete(b);
+   b.removeAttribute('data-mdgc-busy');
+   for(const [k,v] of [['aria-busy',job.old],['title',job.title],['aria-label',job.label]])if(v===null)b.removeAttribute(k);else b.setAttribute(k,v);
+   if(b.tagName==='INPUT'&&b.value==='處理中…')b.value=job.value;
+  };
+ }
+ window.mdgcButtonStart=begin;
+ window.mdgcWait=async(label,work,button)=>{
+  const finish=begin(label,button);
+  try{return await work()}finally{finish()}
  };
 })();
-
 </script><script>// One top-layer flight for overlapping foreground operations, including dialogs.
 const skyJobs42=new Map()
 let skyNode42=null
-function showSky21(message='正在載入資料…'){
+function showSky21(message='正在載入資料…',initial=false){
+ if(!initial)return mdgcButtonStart(message)
  const ticket=Symbol()
  skyJobs42.set(ticket,message)
  try{
@@ -3376,6 +3390,7 @@ function showSky21(message='正在載入資料…'){
  return ticket
 }
 function endSky21(ticket){
+ if(typeof ticket==='function')return ticket()
  if(!skyJobs42.delete(ticket)||!skyNode42)return
  if(skyJobs42.size){
   skyNode42.querySelector('small').textContent=Array.from(skyJobs42.values()).at(-1)
@@ -3384,8 +3399,8 @@ function endSky21(ticket){
  skyNode42.remove()
  skyNode42=null
 }
-async function withSky42(label,work){
- const ticket=showSky21(label)
+async function withSky42(label,work,initial=false){
+ const ticket=showSky21(label,initial)
  try{return await work()}finally{endSky21(ticket)}
 }
 </script><script>'use strict'
@@ -5011,5 +5026,5 @@ async function stats30Work(span=7){if(!adminOK())return;$('#menu7').open=false;t
 addEventListener('beforeunload',e=>{track21();if(edit24||pairing23||dirty21||sending8){e.preventDefault();e.returnValue=''}})
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)track21()})
-withSky42('正在載入賽程、卡牌與團體戰資料…',startV2)
+withSky42('正在載入賽程、卡牌與團體戰資料…',startV2,true)
 </script></html>
