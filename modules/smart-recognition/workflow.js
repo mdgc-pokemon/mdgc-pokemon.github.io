@@ -1,6 +1,6 @@
 // Transport-neutral admin workflow. The host supplies an authenticated gateway; this module never uses fetch.
 import {exactId, inspectRecord, makePatch, blank, moveName, FIELDS, normalized} from './missing-checker.js';
-import {createReviewStore} from './review-store.js';
+import {createReviewStore} from './review-store.js?fix=317c';
 const copy=value=>structuredClone(value);
 const own=(o,k)=>Object.hasOwn(o,k);
 export function createRecognitionWorkflow({gateway, storage, accountScope, config, uuid=()=>crypto.randomUUID(), now=()=>Date.now()}){
@@ -23,6 +23,7 @@ export function createRecognitionWorkflow({gateway, storage, accountScope, confi
  const initialize=mode=>{
   const raw=storage.getItem('mdgc:recognition:315:'+encodeURIComponent(scopes[mode]));
   if(raw){let prior;try{prior=JSON.parse(raw);}catch{throw Error('CORRUPT_DRAFT');}
+   if(prior.schema===1&&!prior.pendingRequest&&prior.records&&!Object.keys(prior.records).length&&(prior.assetStamp!==catalog.assetStamp||prior.revision!==catalog.revision))storage.removeItem('mdgc:recognition:315:'+encodeURIComponent(scopes[mode]));
    if(prior.pendingRequest&&prior.assetStamp===catalog.assetStamp)return openStore(mode,prior.revision,prior.assetStamp);
   }return openStore(mode);
  };
@@ -66,16 +67,16 @@ export function createRecognitionWorkflow({gateway, storage, accountScope, confi
   const {patch,check}=validateEdit(edits,confirmChanged);const mode=active.mode;const o=other(mode).snapshot();
   if(mode==='single'&&Object.entries(single.snapshot().records).some(([id,r])=>id!==active.id&&r.status!=='skipped'))throw Error('SINGLE_DRAFT_EXISTS');
   if(o.pendingRequest||Object.values(o.records).some(r=>r.status!=='skipped'))throw Error('OTHER_MODE_HAS_DRAFT');
-  getStore(mode).confirm(active.id,patch);return {check,view:view()};
+  gateway.validate?.({id:active.id,patch});getStore(mode).confirm(active.id,patch);return {check,view:view()};
  }
  function skip(){if(active?.mode!=='batch'||writing||unresolved())throw Error('NOT_REVIEWABLE');batch.skip(active.id);return view();}
  // Never hide failed/ambiguous writes. Verify returned values against a fresh catalog before clearing the receipt.
- async function submit(mode){
+ async function submit(mode,onlyId){
   requireReady();checkMode(mode);if(writing)throw Error('WRITE_IN_PROGRESS');
   const s=getStore(mode),o=other(mode);if(o.snapshot().pendingRequest)throw Error('OTHER_REQUEST_UNRESOLVED');
   // Cross-mode drafts share a revision. Block a write if the other mode has confirmed/failed rows rather than silently rebasing them.
   if(Object.values(o.snapshot().records).some(r=>r.status!=='skipped'))throw Error('OTHER_MODE_HAS_DRAFT');
-  if(mode==='single'&&s.counts().confirmed>1)throw Error('SINGLE_CARD_ONLY');const req=s.beginSubmission();
+  if(mode==='single'&&s.counts().confirmed>1)throw Error('SINGLE_CARD_ONLY');const req=s.beginSubmission(onlyId);
   writing=true;try{
    const receipt=await gateway.save(copy(req));
    if(receipt?.nonce!==req.nonce||!receipt.revision||!Array.isArray(receipt.results))throw Error('INVALID_RECEIPT');

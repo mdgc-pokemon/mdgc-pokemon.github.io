@@ -2547,7 +2547,7 @@ function setup(){requestAnimationFrame(backing34);
 #label14{display:flex;align-items:center;gap:8px;font-size:17px}
 #label14:before{content:'';width:10px;height:10px;background:currentColor;border-radius:50%}
 #mode14{margin-left:auto;background:white;border-radius:20px;padding:4px 10px;font-weight:bold;font-size:13px}
-#connection14[aria-busy=true] #label14:before,button[aria-busy=true]:before{content:'';display:inline-block;width:14px;height:14px;background:transparent;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin14 .85s linear infinite}
+#connection14[aria-busy=true] #label14:before,button[aria-busy=true]:not([data-mdgc-busy]):before{content:'';display:inline-block;width:14px;height:14px;background:transparent;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin14 .85s linear infinite}
 @keyframes spin14{to{transform:rotate(360deg)}}
 #connection14[data-mode=working],.hub14 .cloud8{color:#164a8c}
 .hub14 button:disabled{opacity:.5;cursor:wait}
@@ -3279,15 +3279,16 @@ async function adminHost315(){
  if(!adminOK()||dirty21||sending8||loading21)throw Error('請先完成圖鑑同步並確認管理者身分')
  const session=admin12,token=session.token,assert=()=>{if(!adminOK()||admin12!==session||dirty21||sending8||loading21)throw Error('登入或同步狀態已變更，請重新開啟。')}
  const scope=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(session.mail||'owner')))),x=>x.toString(16).padStart(2,'0')).join('')
- const send=async request=>{assert();return adminPost21({nonce:crypto.randomUUID(),at:Date.now(),...request,token})}
- const readLegacy=async()=>{const d=await send({op:'list313',known:remote21.rev});if(!d.rows){if(d.rev!==remote21.rev)throw Error('資料已更新，請重新讀取');d.rows=remote21.rows.寶可夢圖鑑;d.moves=remote21.moves313||{}}else if(!d.moves){const fresh=await rpc21('read21',token);if(fresh.rev!==d.rev)throw Error('版本已更新');d.moves=fresh.moves313||{}}return d}
- const refresh=async()=>{assert();const fresh=await rpc21('read21',token);assert();load21(fresh);dex314.dict=null}
+ const send=async request=>{assert();if(pendingRevision21)throw Error("其他資料尚在同步");if(request.op==='save313')request={...request,at:Date.now()};return adminPost21({nonce:crypto.randomUUID(),at:Date.now(),...request,token})}
+ const checkCloud=()=>{assert();if(pendingRevision21)throw Error('其他資料尚在同步，請等候完成再儲存。')}
+ const readLegacy=async()=>{checkCloud();const d=await send({op:'list313'});checkCloud();if(!Array.isArray(d.rows)||!d.moves)throw Error('未取得完整雲端圖鑑，請重新讀取');return d}
+ const refresh=async rev=>{checkCloud();const fresh=await send({op:'read21',args:[]});checkCloud();if(!fresh.rows||fresh.rev!==rev)throw Error('雲端回讀版本不符，請核對儲存結果');private21=structuredClone(fresh);load21(fresh);dex314.dict=null}
  dlg.addEventListener('close',()=>{if(page===2&&adminOK()&&!dirty21)dex()},{once:true})
  return {show:pop,dialog:dlg,scope,storage:localStorage,types:T.slice(0,-1),alias:key,links:()=>links23,openImages:()=>{dlg.close();assets314()},send,readLegacy,dictionary:dictionary314,refresh}
 }
 function launchScan313(...args){return mdgcWait('正在載入智慧辨識中心',()=>launchScan313Work(...args))}
 async function launchScan313Work(id=''){
- try{await (await import('./modules/smart-recognition/index.js?fix=317b')).openRecognition315(await adminHost315(),id)}
+ try{await (await import('./modules/smart-recognition/index.js?fix=317c')).openRecognition315(await adminHost315(),id)}
  catch(e){alert(e.message)}
 }
 function launchStudio316(...args){return mdgcWait('正在開啟製卡與列印中心',()=>launchStudio316Work(...args))}
@@ -3335,9 +3336,8 @@ async function launchDex317Work(){
    spin.className='mdgc-indicator';spin.setAttribute('aria-hidden','true');
    job={count:0,spin,old:b.getAttribute('aria-busy'),title:b.getAttribute('title'),label:b.getAttribute('aria-label'),value:b.value};
    active.set(b,job);
-   b.setAttribute('aria-busy','true');
+   b.setAttribute('data-mdgc-busy','');b.setAttribute('aria-busy','true');
    job.timer=setTimeout(()=>{
-    b.setAttribute('data-mdgc-busy','');
     b.setAttribute('title',label+'…');b.setAttribute('aria-label',label+'…');
     if(b.tagName==='INPUT'){b.value='處理中…';return}
     b.append(spin);

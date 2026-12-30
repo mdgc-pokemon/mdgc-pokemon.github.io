@@ -27,7 +27,7 @@ export function createReviewStore({revision,assetStamp,accountScope,storage,uuid
   skip(id){update(id,{status:'skipped'});},
   snapshot(){return clone(state);},
   counts(){const values=Object.values(state.records);return {confirmed:values.filter(x=>x.status==='confirmed').length,skipped:values.filter(x=>x.status==='skipped').length,needsReview:values.filter(x=>x.status==='needs-review').length};},
-  beginSubmission(){if(state.pendingRequest)return clone(state.pendingRequest);const rows=Object.entries(state.records).filter(([,r])=>r.status==='confirmed').map(([id,r])=>({id,patch:r.patch}));if(!rows.length)throw Error('EMPTY_BATCH');const request={revision:state.revision,assetStamp:state.assetStamp,nonce:uuid(),at:now(),rows};persist({...state,pendingRequest:request});return clone(request);},
+  beginSubmission(onlyId){if(state.pendingRequest)return clone(state.pendingRequest);const rows=Object.entries(state.records).filter(([id,r])=>r.status==='confirmed'&&(!onlyId||onlyId===id)).map(([id,r])=>({id,patch:r.patch}));if(!rows.length)throw Error('EMPTY_BATCH');const request={revision:state.revision,assetStamp:state.assetStamp,nonce:uuid(),at:now(),rows};persist({...state,pendingRequest:request});return clone(request);},
   // Only acknowledged per-item successes are removed. Ambiguous results keep identical request for retry.
   applyResults({nonce,revision:nextRevision,results}){
    const pending=state.pendingRequest;if(!pending||pending.nonce!==nonce||!nextRevision||!Array.isArray(results))throw Error('INVALID_RECEIPT');

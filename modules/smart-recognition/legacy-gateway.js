@@ -55,13 +55,26 @@ export function createLegacyGateway({read,send,recognize,dict,refresh}){
    // A lost response may have committed. Verify only; never replay against a newer revision.
    const verified=results(before);
    if(!verified.every(x=>x.ok))throw Error('資料版本已變更，部分內容無法確認；保留原請求，請管理者核對。');
-   await refresh?.();return {nonce:req.nonce,revision:before.revision,results:verified};
+   await refresh?.(before.revision);return {nonce:req.nonce,revision:before.revision,results:verified};
   }
   const rows=buildLegacyRows(before,req,dict);
   const ack=await send({op:'save313',stamp:req.assetStamp,rev:req.revision,rows,nonce:req.nonce,at:req.at});
   const after=await read();
-  if(!ack?.rev||ack.rev!==after.revision||after.assetStamp!==req.assetStamp)throw Error('儲存回讀版本不符，請核對，不自動重送。');
-  await refresh?.();
+  if(!ack?.rev||(/^[0-9a-f-]{36}$/i.test(req.nonce)&&ack.rev!==req.nonce.replaceAll('-',''))||ack.updated!=null&&ack.updated!==rows.length||ack.rev!==after.revision||after.assetStamp!==req.assetStamp)throw Error('儲存回讀版本不符，請核對，不自動重送。');
+  await refresh?.(after.revision);
   return {nonce:req.nonce,revision:after.revision,results:results(after)};
  }};
+}
+
+// Mirror saveScan313_ constraints before creating a pending request.
+export function validateScanRow(catalog,row,dict){
+ const [[,,fields,names]]=buildLegacyRows(catalog,{rows:[row]},dict);
+ const r={...catalog.records.find(x=>x.id===row.id),...row.patch};
+ const fail=message=>{throw Error('#'+row.id+' '+message)};
+ if(names.some(n=>n&&!Object.hasOwn(dict,n)))fail('請核對招式名稱');
+ if(!fields.some(x=>x!==''))return;
+ if(!r.name||r.name==='待補全'||r.name.length>45||/^[=+@<>]|[\x00-\x1f]/.test(r.name))fail('請核對名稱（最多 45 字）');
+ if(!(r.hp>0&&r.bigDamage>0&&r.bigCost>0)||!r.type1||r.type1==='無')fail('請補齊 HP、第一屬性、大招傷害和能量，數值須大於零');
+ if(!!+r.optionalDamage!==!!+r.optionalCost)fail('潛能傷害與能量須成對填寫');
+ for(const i of [1,4,5,6,7,8])if(fields[i]!==''&&!/^\d{1,4}$/.test(fields[i]))fail('數值最多四位數');
 }

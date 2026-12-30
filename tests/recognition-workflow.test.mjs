@@ -16,3 +16,9 @@ test('late recognition is discarded after selection changes',async()=>{const w=a
 test('missing image cannot be recognized',async()=>{const w=await wf();w.select('single','004');await assert.rejects(w.recognize(),/NO_UNIQUE_CARD_IMAGE/)});
 test('cannot silently submit while another scope has draft',async()=>{const w=await wf();w.select('batch','001');w.confirm((await w.recognize()).raw);w.select('single','003');const v=await w.recognize();assert.throws(()=>w.confirm(v.raw,['hp']),/OTHER_MODE_HAS_DRAFT/);assert.equal(w.status().batch.confirmed,1)});
 test('stale readback keeps pending and prevents duplicate logical request',async()=>{const g=createFixtureGateway(),realList=g.list;let corrupt=false;g.list=async()=>{const data=await realList();if(corrupt)data.records.find(r=>r.id==='001').hp=999;return data};const w=await wf(g);w.select('single','001');w.confirm((await w.recognize()).raw);corrupt=true;await assert.rejects(w.submit('single'),/READBACK_MISMATCH/);assert.equal(w.status().pending.mode,'single');corrupt=false;await w.submit('single');assert.equal(g.getWriteCount(),1)});
+test('saving only current batch card leaves earlier reviewed card pending for database submission',async()=>{
+ const g=createFixtureGateway(),w=await wf(g);
+ for(const id of ['001','001_alt']){w.select('batch',id);w.confirm((await w.recognize()).raw)}
+ const r=await w.submit('batch','001_alt');assert.deepEqual(r.results.map(x=>x.id),['001_alt']);assert.equal(w.status().batch.confirmed,1);assert.equal(g.getWriteCount(),1);
+ assert.equal((await g.list()).records[0].hp,'');await w.submit('batch');assert.equal(g.getWriteCount(),2);assert.equal((await g.list()).records[0].hp,'120');
+});
