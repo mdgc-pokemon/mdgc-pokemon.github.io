@@ -1,5 +1,6 @@
+import {radial} from './palette3213.js'
 import icons from './types320.js'
-import {clampTransform,thirdMove,validateCard} from './core.js?v=321'
+import {clampTransform,thirdMove,validateCard} from './core.js?v=3213'
 export const typeNames=Object.keys(icons)
 export const nameColors={basic:'#ffffff',enhanced:'#ffffff',rare:'#ffff32',rareEnhanced:'#ffff32',origin:'#ffff32',original:'#ff635e'}
 export function cardTypes(d){
@@ -30,8 +31,8 @@ async function decode(src){
 function frame(c){
  const g=c.createLinearGradient(0,0,0,390)
  ;['#fff2ba','#ae7836','#f5db95','#95652b','#e7c076'].forEach((v,i)=>g.addColorStop(i/4,v))
- c.fillStyle=g;c.fillRect(0,0,270,390)
- c.fillStyle='#34241a';c.fillRect(6,6,258,329)
+ c.fillStyle=g;c.beginPath();c.rect(0,0,270,390);c.rect(6,6,258,329);c.fill('evenodd')
+ c.fillStyle='#34241a';c.beginPath();c.rect(6,6,258,329);c.rect(8,8,254,325);c.fill('evenodd')
  const band=c.createLinearGradient(0,338,0,385)
  band.addColorStop(0,'#4c2818');band.addColorStop(.55,'#81492d');band.addColorStop(1,'#59331e')
  c.fillStyle=band;c.fillRect(6,339,258,45)
@@ -43,16 +44,15 @@ export async function drawCard(d,canvas,width=540,load=decode){
  const [art,border,...badges]=await Promise.all([d.art,d.border,...cardTypes(d).map(t=>d.localTypes?.[t]||icons[t])].map(src=>src?load(src):null))
  canvas.width=width;canvas.height=width*13/9
  const c=canvas.getContext('2d'),t=clampTransform(d.transform),three=thirdMove(d)
- const mega=['enhanced','rareEnhanced','origin'].includes(d.template)
+ const mega=radial(d.template)
  c.scale(width/270,width/270);c.imageSmoothingQuality="high"
- if(!border)frame(c)
- const bg=c.createRadialGradient(135,179,10,135,170,220)
- bg.addColorStop(0,mega?'#ffffff':d.color);bg.addColorStop(1,d.color)
- c.fillStyle=bg;c.fillRect(border?0:8,border?0:8,border?270:254,border?390:325)
- if(!border)for(const x of [7,263]){
-  c.save();c.beginPath();c.rect(0,0,270,338);c.clip()
-  c.beginPath();c.arc(x,7,19,0,Math.PI*2);c.strokeStyle='#452d20';c.lineWidth=5;c.stroke()
-  c.strokeStyle='#ebc780';c.lineWidth=2;c.stroke();c.restore()
+ c.fillStyle='#fff';c.fillRect(0,0,270,390)
+ if(mega){
+  const bg=c.createRadialGradient(135,195,0,135,195,Math.hypot(135,195))
+  bg.addColorStop(0,'#ffffff');bg.addColorStop(.12,'#ffffff');bg.addColorStop(1,d.color)
+  c.fillStyle=bg;c.fillRect(0,0,270,390)
+ }else{
+  c.fillStyle=d.color;c.fillRect(0,0,270,three?222:246)
  }
  const bottom=three?218:238
  if(art){
@@ -63,9 +63,15 @@ export async function drawCard(d,canvas,width=540,load=decode){
   c.drawImage(art,-art.width*scale/2,-art.height*scale/2,art.width*scale,art.height*scale);c.restore()
  }
  if(border)c.drawImage(border,0,0,270,390)
+ else{
+  frame(c)
+  for(const x of [7,263]){
+   c.beginPath();c.arc(x,7,19,0,Math.PI*2);c.strokeStyle='#452d20';c.lineWidth=5;c.stroke()
+   c.strokeStyle='#ebc780';c.lineWidth=2;c.stroke()
+  }
+ }
  badges.forEach((img,i)=>c.drawImage(img,252-44*(badges.length-i),bottom-42,42,42))
- const rgb=d.color.slice(1).match(/../g).map(v=>parseInt(v,16))
- c.fillStyle=!mega&&rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<120?'#fff':'#11151b';c.font='600 19px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif';c.textAlign='left'
+ c.fillStyle='#11151b';c.font='600 19px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif';c.textAlign='left'
  const lines=[['HP',d.hp],[d.smallMove,d.smallDamage],[d.bigMove,d.bigDamage,d.bigCost]]
  if(three)lines.push([d.optionalMove,d.optionalDamage,d.optionalCost])
  lines.forEach(([label,value,cost],i)=>{
