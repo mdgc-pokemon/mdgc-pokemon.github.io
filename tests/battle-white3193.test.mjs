@@ -13,17 +13,17 @@ function setup(){
 test('mobile battle backing follows the contained card after rotation without ResizeObserver',()=>{
  const {events,img,size}=setup()
  events.load({target:img})
- assert.deepEqual(size(),[114,171])
+ assert.deepEqual(size(),[108,162])
  img.clientWidth=240;img.clientHeight=150
  events.resize()
- assert.deepEqual(size(),[95,142.5])
+ assert.deepEqual(size(),[90,135])
 })
 test('cached and temporarily hidden images recover on pageshow',()=>{
  const {events,img,size}=setup()
  img.clientHeight=0;events.pageshow()
  img.clientHeight=180;events.pageshow()
- assert.deepEqual(size(),[114,171])
+ assert.deepEqual(size(),[108,162])
 })
 test('both battle modes use a centered opaque white backing even before measurement',()=>{
- assert.match(html,/\.arena16 \.actor16 \.card16 img\.pic,[^{}]*#arena30 [^{}]*\.arena303[^{}]*\{\s*background:linear-gradient\(#fff,#fff\) center \/ var\(--card-white-w,95%\) var\(--card-white-h,95%\) no-repeat!important/)
+ assert.match(html,/\.arena16 \.actor16 \.card16 img\.pic,[^{}]*#arena30 [^{}]*\.arena303[^{}]*\{\s*background:linear-gradient\(#fff,#fff\) center \/ var\(--card-white-w,90%\) var\(--card-white-h,90%\) no-repeat!important/)
 })
