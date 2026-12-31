@@ -1,0 +1,83 @@
+import icons from './types320.js'
+import {clampTransform,thirdMove,validateCard} from './core.js?v=321'
+export const typeNames=Object.keys(icons)
+export const nameColors={basic:'#ffffff',enhanced:'#ffffff',rare:'#ffff32',rareEnhanced:'#ffff32',origin:'#ffff32',original:'#ff635e'}
+export function cardTypes(d){
+ const types=[...new Set([d.type1,d.type2].map(t=>t?.trim()).filter(t=>t&&t!=='無'))]
+ for(const t of types)if(!Object.hasOwn(icons,t))throw Error('無對應屬性圖示：'+t)
+ return types
+}
+export function ready(d){
+ validateCard(d)
+ if(!cardTypes(d).length)throw Error('請選擇屬性')
+ if(!d.art)throw Error('請先上傳角色圖片')
+ if(!d.smallMove.trim()||!d.bigMove.trim()||!d.smallDamage.trim()||!+d.bigDamage||!+d.bigCost)throw Error('請補齊兩招的名稱、傷害與大招能量')
+ if(thirdMove(d)&&(!d.optionalMove.trim()||!+d.optionalCost||!+d.optionalDamage))throw Error('請補齊第三招，或清空第三招欄位')
+ return d
+}
+const cache=new Map()
+async function decode(src){
+ if(!src)return null
+ if(!/^data:image\/(png|webp|jpeg);base64,/i.test(src))throw Error('不支援的圖片')
+ if(!cache.has(src)){
+  const img=new Image()
+  img.src=src
+  cache.set(src,img.decode().then(()=>img).catch(()=>{cache.delete(src);throw Error('圖片解碼失敗，請更換素材')}))
+  if(cache.size>6)cache.delete(cache.keys().next().value)
+ }
+ return cache.get(src)
+}
+function frame(c){
+ const g=c.createLinearGradient(0,0,0,390)
+ ;['#fff2ba','#ae7836','#f5db95','#95652b','#e7c076'].forEach((v,i)=>g.addColorStop(i/4,v))
+ c.fillStyle=g;c.fillRect(0,0,270,390)
+ c.fillStyle='#34241a';c.fillRect(6,6,258,329)
+ const band=c.createLinearGradient(0,338,0,385)
+ band.addColorStop(0,'#4c2818');band.addColorStop(.55,'#81492d');band.addColorStop(1,'#59331e')
+ c.fillStyle=band;c.fillRect(6,339,258,45)
+ for(const x of [6,264])for(const y of [339,384]){
+  c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x===6?13:-13),y);c.lineTo(x,y+(y===339?13:-13));c.fill()
+ }
+}
+export async function drawCard(d,canvas,width=540,load=decode){
+ const [art,border,...badges]=await Promise.all([d.art,d.border,...cardTypes(d).map(t=>d.localTypes?.[t]||icons[t])].map(src=>src?load(src):null))
+ canvas.width=width;canvas.height=width*13/9
+ const c=canvas.getContext('2d'),t=clampTransform(d.transform),three=thirdMove(d)
+ const mega=['enhanced','rareEnhanced','origin'].includes(d.template)
+ c.scale(width/270,width/270);c.imageSmoothingQuality="high"
+ if(!border)frame(c)
+ const bg=c.createRadialGradient(135,179,10,135,170,220)
+ bg.addColorStop(0,mega?'#ffffff':d.color);bg.addColorStop(1,d.color)
+ c.fillStyle=bg;c.fillRect(border?0:8,border?0:8,border?270:254,border?390:325)
+ if(!border)for(const x of [7,263]){
+  c.save();c.beginPath();c.rect(0,0,270,338);c.clip()
+  c.beginPath();c.arc(x,7,19,0,Math.PI*2);c.strokeStyle='#452d20';c.lineWidth=5;c.stroke()
+  c.strokeStyle='#ebc780';c.lineWidth=2;c.stroke();c.restore()
+ }
+ const bottom=three?218:238
+ if(art){
+  c.save();c.beginPath();c.rect(9,9,252,bottom);c.clip()
+  c.translate(135+t.x*2.7,bottom/2-1+t.y*3.9);c.rotate(t.rotation*Math.PI/180)
+  c.filter='brightness('+t.brightness+'%) contrast('+t.contrast+'%)'
+  const scale=Math.min(235/art.width,(bottom-31)/art.height)*t.scale
+  c.drawImage(art,-art.width*scale/2,-art.height*scale/2,art.width*scale,art.height*scale);c.restore()
+ }
+ if(border)c.drawImage(border,0,0,270,390)
+ badges.forEach((img,i)=>c.drawImage(img,252-44*(badges.length-i),bottom-42,42,42))
+ const rgb=d.color.slice(1).match(/../g).map(v=>parseInt(v,16))
+ c.fillStyle=!mega&&rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<120?'#fff':'#11151b';c.font='600 19px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif';c.textAlign='left'
+ const lines=[['HP',d.hp],[d.smallMove,d.smallDamage],[d.bigMove,d.bigDamage,d.bigCost]]
+ if(three)lines.push([d.optionalMove,d.optionalDamage,d.optionalCost])
+ lines.forEach(([label,value,cost],i)=>{
+  const y=319-(lines.length-1-i)*24
+  c.fillText(label||'',23,y,105);c.fillText(value||'',137,y,48)
+  if(+cost){
+   c.textAlign='right';c.fillText(cost,229,y,35);c.textAlign='left'
+   c.beginPath();for(const [x,dy] of [[247,-19],[234,-6],[240,-6],[236,3],[251,-11],[244,-11]])c.lineTo(x,y+dy)
+   c.closePath();c.fill()
+  }
+ })
+ c.fillStyle=nameColors[d.template];c.textAlign='center';c.textBaseline='middle';c.font='bold 25px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif'
+ if(border){c.strokeStyle='#392316';c.lineWidth=2;c.strokeText(d.name,135,362,233)}
+ c.fillText(d.name,135,362,233)
+}
