@@ -2,7 +2,7 @@
 img.wait3191{background-image:linear-gradient(105deg,#edf2f7 30%,#fafcff 50%,#edf2f7 70%)!important;background-size:250% 100%!important;animation:shine3191 1.4s infinite}
 @keyframes shine3191{from{background-position:100% 0}to{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){img.wait3191{animation:none}}
-</style><title>MDGC 寶可夢宇宙 3.0.19.4</title><style>.portrait47{width:26px;height:26px;vertical-align:middle;object-fit:contain;margin-right:6px;border-radius:50%}
+</style><title>MDGC 寶可夢宇宙 3.0.19.5</title><style>.portrait47{width:26px;height:26px;vertical-align:middle;object-fit:contain;margin-right:6px;border-radius:50%}
 #menu7 .groups38 .lock39{display:block;border-top:1px solid #d7e3ef;padding-top:7px;margin:0}#menu7 .groups38 .lock39 button{text-align:center!important;background:#fff1ef;color:#972e29;border:1px solid #f0c8c5;border-radius:10px}
 dialog:has(#schedule39){width:min(880px,95vw)!important;max-width:96vw!important}#schedule39{color:#162e54;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#schedule39 select{width:100%;margin-top:6px}#schedule39 label{font-size:15px;font-weight:700}.rounds39{display:flex;gap:12px;overflow:auto;max-height:52dvh;padding:0 2px 12px;scroll-snap-type:x proximity}.rounds39 section{flex:1 0 232px;scroll-snap-align:start}.rounds39 h3{position:sticky;top:0;background:#18385f;color:white;font-size:16px;margin:0;padding:9px 14px;border-radius:10px}.rounds39 article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px;background:#f6f9ff;border:1px solid #d9e5f3;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}.rounds39 em{font:700 13px system-ui;color:#586987}.rounds39 b,.rounds39 em{text-align:right}.rounds39 .winner,.rounds39 .past{color:#06745b;font-weight:800}.rounds39 .next{color:#ac4b03}
 button.sound39{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;font:750 14px system-ui;padding:6px 12px;min-height:36px;color:#385070;background:#eef3f9;border:1px solid #b8c9db;white-space:nowrap;box-shadow:none}button.sound39[aria-pressed=true]{background:#d9f8eb;color:#075b4a;border-color:#6dcaad}.sound39:focus-visible,.arena16 input:focus-visible{outline:3px solid #ffcb43;outline-offset:2px}.strip16{flex-wrap:wrap;gap:5px 9px}
@@ -26,7 +26,7 @@ body .arena16{font-variant-numeric:tabular-nums}body .arena16.input16 .console16
 body.inGame .stage .piece .backplate img.pic,
 .teams14 .fan img.pic,.chosenBox img.pic,
 #arena30 :is(.team303,.arena303,.spent306) img.pic{
- background:linear-gradient(#fff,#fff) center / var(--card-white-w,90%) var(--card-white-h,90%) no-repeat!important;
+ background:linear-gradient(#fff,#fff) center / var(--card-white-w,85%) var(--card-white-h,85%) no-repeat!important;
  object-fit:contain;
 }
 </style><script>
@@ -35,7 +35,7 @@ body.inGame .stage .piece .backplate img.pic,
  function fitWhite3193(img){
   const {naturalWidth:w,naturalHeight:h,clientWidth:x,clientHeight:y}=img
   if(!w||!h||!x||!y)return
-  const scale=Math.min(x/w,y/h)*0.90
+  const scale=Math.min(x/w,y/h)*0.85
   img.style.setProperty('--card-white-w',w*scale+'px')
   img.style.setProperty('--card-white-h',h*scale+'px')
  }
@@ -1600,7 +1600,7 @@ document.addEventListener('click',e=>{const d=$('#user303');if(d&&!d.contains(e.
 function navigation(){queueMicrotask(()=>{paint35();attach36()});
  document.body.dataset.ratio=ratio18
  let links=[[13,0,'扭蛋機管理'],[6,0,'賽程管理'],[5,4,'對戰紀錄管理'],[9,1,'隊伍管理'],[1,7,'團體戰管理'],[4,6,'頭目管理'],[2,2,'圖鑑管理'],[7,5,'屬性相剋倍率'],[11,4,"下載資料"],[10,4,'更新／同步']]
- $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.19.4</strong></button>
+ $('nav').innerHTML=`<button class="row brand" onclick="if(!game)go(3)" aria-label="主選單" title="回到首頁"><span class="orb"></span><strong>MDGC 寶可夢宇宙 3.0.19.5</strong></button>
  <div class="row navEnd"><div class="ratio18" role="group" aria-label="對戰畫面比例">${['16','21'].map(n=>'<button value="'+n+'" aria-pressed="'+(n===ratio18)+'" onclick="selectRatio18(this.value)">'+n+':9</button>').join('')}</div>${btn('全站對戰紀錄','go(5)',page===5?'navOn':'')}${page===0||page===1?btn('規則','rules()','rules18'):''}
  ${!game?btn('連線大廳','openTrainer30()'):''}<button type="button" id="music35" aria-label="背景音樂" onclick="toggle35()"></button>${openTrainer30.account(links)}</div>`
 }
@@ -4750,7 +4750,7 @@ function edit(i=db.dex.length,batch=null){
    #arena30 .spent306 span{width:calc((100% - 20px)/6);min-width:0}
   }
   dialog.zoom309{width:98vw!important;max-width:none!important;height:96vh}.fx309{display:block;text-align:center;color:#ffde74;animation:fx309 .6s ease-out}@keyframes fx309{from{text-shadow:0 0 32px gold;transform:scale(1.12)}}#tool309{max-width:80vw}
-  </style><small id="ping47"  style="display:block;text-align:right;font-variant-numeric:tabular-nums"></small><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.19.4</small><h2 id="title30">連線大廳</h2></div><button type="button" data-act="back" hidden>返回大廳</button>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
+  </style><small id="ping47"  style="display:block;text-align:right;font-variant-numeric:tabular-nums"></small><div class="flex30"><div class="grow30"><small>MDGC　/　3.0.19.5</small><h2 id="title30">連線大廳</h2></div><button type="button" data-act="back" hidden>返回大廳</button>${btn30('關閉','dismiss')}</div><div id="body30"></div><div role="status" aria-live="polite"></div>`
   document.body.append(panel)
   panel.oncancel=e=>{if(e.target===panel&&panel.classList.contains('in306'))e.preventDefault()}
   panel.onclose=()=>{clearTimeout(timer);clearInterval(clock)}
@@ -5431,7 +5431,7 @@ function logout303(){
  dlg.close();if(game)navigation();else refresh21(3)
 }
 function unlock12(done){if(adminOK())return done();alert('此功能需要管理者權限，請使用管理者帳號登入。')}
-document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.19.4 · <span id="bar21">載入中…</span></div>')
+document.querySelector('main').insertAdjacentHTML('afterend','<div id="syncLine21">MDGC 寶可夢宇宙 3.0.19.5 · <span id="bar21">載入中…</span></div>')
 
 const labels30=['首頁','對戰準備','團體戰管理','圖鑑管理','頭目管理','對戰紀錄','賽程管理','屬性相剋','團體戰瀏覽','資料下載','扭蛋機','扭蛋機管理','抽選','獎池機率','對戰規則','隊伍管理','玩家訪站紀錄','模擬傷害','貢獻排行','連線大廳','我的卡庫與道具','個人資料','個人戰績','建立房間','加入房間','觀戰','提交隊伍','出手','離開房間']
 function createVisits319({now,clock,hidden,send,uuid}){
