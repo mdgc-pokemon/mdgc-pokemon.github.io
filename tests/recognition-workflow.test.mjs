@@ -22,3 +22,13 @@ test('saving only current batch card leaves earlier reviewed card pending for da
  const r=await w.submit('batch','001_alt');assert.deepEqual(r.results.map(x=>x.id),['001_alt']);assert.equal(w.status().batch.confirmed,1);assert.equal(g.getWriteCount(),1);
  assert.equal((await g.list()).records[0].hp,'');await w.submit('batch');assert.equal(g.getWriteCount(),2);assert.equal((await g.list()).records[0].hp,'120');
 });
+test('pending receipt permits direct selection and OCR of a different card; reconcile never resends',async()=>{
+ const g=createFixtureGateway({loseFirstReceipt:true}),storage=mem(),w=await wf(g,storage);
+ w.select('single','001');w.confirm((await w.recognize()).raw);await assert.rejects(w.submit('single'));
+ const reopened=await wf(g,storage);
+ assert.equal(reopened.select('single','001_alt').id,'001_alt');
+ assert.equal((await reopened.recognize()).raw.bigMove,'測試水招');
+ assert.ok(reopened.status().pending);assert.throws(()=>reopened.confirm({bigMove:'測試水招'}),/UNRESOLVED/);
+ assert.ok((await reopened.reconcile())[0].ok);assert.equal(reopened.status().pending,null);
+ assert.equal(reopened.view().id,'001_alt');assert.equal(g.getWriteCount(),1);
+});

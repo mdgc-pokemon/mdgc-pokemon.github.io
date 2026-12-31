@@ -32,14 +32,14 @@ export function createRecognitionWorkflow({gateway, storage, accountScope, confi
   return [...records.values()].filter(r=>(mode==='single'||inspectRecord(r,config).eligibleForReview||own(state,r.id))&&(!q||r.id.toLowerCase().includes(q)||normalized(r.name).toLowerCase().includes(q))).map(r=>({id:r.id,name:r.name,check:inspectRecord(r,config),status:state[r.id]?.status||'pending',error:state[r.id]?.error||''}));
  }
  function select(mode,id){
-  requireReady();checkMode(mode);if(writing||unresolved())throw Error('REQUEST_UNRESOLVED');
+  requireReady();checkMode(mode);if(writing)throw Error('REQUEST_UNRESOLVED');
   id=exactId(id);const r=records.get(id);if(!r)throw Error('NOT_FOUND');const check=inspectRecord(r,config);
   if(mode==='batch'&&!check.eligibleForReview&&!own(batch.snapshot().records,id))throw Error('NOT_REVIEWABLE');
   ++epoch;active={mode,id,record:copy(r),check,raw:null,loading:false,error:''};return view();
  }
  function view(){if(!active)return null;return copy({...active,staged:getStore(active.mode).snapshot().records[active.id]?.patch||null});}
  async function recognize({force=false}={}){
-  requireReady();if(writing||unresolved())throw Error('REQUEST_UNRESOLVED');if(!active?.check.hasCardImage)throw Error('NO_UNIQUE_CARD_IMAGE');
+  requireReady();if(writing)throw Error('REQUEST_UNRESOLVED');if(!active?.check.hasCardImage)throw Error('NO_UNIQUE_CARD_IMAGE');
   const tag=++epoch, {id,record}=active;active.loading=true;active.error='';
   try{
    const result=await gateway.recognize({id,cardImageId:record.cardImageId,assetStamp:catalog.assetStamp,force});
@@ -90,10 +90,24 @@ export function createRecognitionWorkflow({gateway, storage, accountScope, confi
    ++epoch;active=null;return copy(receipt);
   }finally{writing=false;}
  }
+ // Check the cloud snapshot without sending the old write again.
+ async function reconcile(){
+  const req=unresolved();if(!req||writing)return;
+  const store=single.snapshot().pendingRequest?single:batch;
+  const fresh=await gateway.list();
+  if(fresh.assetStamp!==req.assetStamp)throw Error('圖片索引有變更，原請求已保留。');
+  const by=new Map(fresh.records.map(r=>[r.id,r]));
+  const results=req.rows.map(({id,patch})=>({id,ok:by.has(id)&&Object.entries(patch).every(([k,v])=>normalized(by.get(id)[k])===normalized(v)),code:'RECHECK'}));
+  if(fresh.revision!==catalog.revision)throw Error('圖鑑版本已變更，請重新開啟以核對。');
+  if(results.some(r=>!r.ok)&&fresh.revision!==req.revision)throw Error('雲端已有其他變更，請先核對原請求。');
+  if(results.some(r=>!r.ok)&&now()-req.at<120000)throw Error('上次請求仍可能處理中，請稍後再核對。');
+  store.applyResults({nonce:req.nonce,revision:fresh.revision,results});
+  return results;
+ }
  return {async init(){setCatalog(await gateway.list());
   // If an earlier commit advanced the revision but its receipt was lost, reopen the pending store.
   const previous=Object.fromEntries(Object.entries(scopes).map(([m,scope])=>{const raw=storage.getItem('mdgc:recognition:315:'+encodeURIComponent(scope));return [m,raw?JSON.parse(raw):null];}));
   const recover=Object.keys(previous).find(m=>previous[m]?.pendingRequest&&previous[m].assetStamp===catalog.assetStamp);
   if(recover){const opposite=recover==='single'?'batch':'single',prior=previous[opposite];if(prior&&prior.revision!==catalog.revision&&Object.values(prior.records||{}).every(r=>r.status==='skipped')){storage.removeItem('mdgc:recognition:315:'+encodeURIComponent(scopes[opposite]));const replacement=openStore(opposite);for(const id of Object.keys(prior.records))replacement.skip(id);}}
-  single=initialize('single');batch=initialize('batch');return this.status();},list,select,view,recognize,confirm,skip,submit,status(){requireReady();return {revision:catalog.revision,assetStamp:catalog.assetStamp,writing,pending:unresolved()?{mode:single.snapshot().pendingRequest?'single':'batch'}:null,single:single.counts(),batch:batch.counts()};}};
+  single=initialize('single');batch=initialize('batch');return this.status();},list,select,view,recognize,confirm,skip,submit,reconcile,status(){requireReady();return {revision:catalog.revision,assetStamp:catalog.assetStamp,writing,pending:unresolved()?{mode:single.snapshot().pendingRequest?'single':'batch'}:null,single:single.counts(),batch:batch.counts()};}};
 }

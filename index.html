@@ -3288,7 +3288,7 @@ async function adminHost315(){
 }
 function launchScan313(...args){return mdgcWait('正在載入智慧辨識中心',()=>launchScan313Work(...args))}
 async function launchScan313Work(id=''){
- try{await (await import('./modules/smart-recognition/index.js?fix=317c')).openRecognition315(await adminHost315(),id)}
+ try{await (await import('./modules/smart-recognition/index.js?fix=317d')).openRecognition315(await adminHost315(),id)}
  catch(e){alert(e.message)}
 }
 function launchStudio316(...args){return mdgcWait('正在開啟製卡與列印中心',()=>launchStudio316Work(...args))}
