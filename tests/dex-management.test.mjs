@@ -64,3 +64,12 @@ test('database write requires an exact receipt and a separate read of the same r
  await assert.rejects(submit(()=>({nonce,direct304:false})),/未收到/)
  await assert.rejects(submit(()=>({nonce,direct304:true,rev:'stale',signature:'s',rows:{寶可夢圖鑑:[]}})),/版本/)
 })
+test('admin navigation and filters no longer load the local recognition queue',()=>{
+ assert.doesNotMatch(html,/launchScan313|openRecognition315|舊草稿與核對|尚未辨識（本機）|!unscanned|smart-recognition\/index\.js/)
+ assert.match(html,/btn\('管理','edit\(/)
+ assert.match(html,/btn\('逐張補資料','batch318\(\)'\)/)
+ assert.match(html,/id="read314">智慧辨識/)
+ assert.match(html,/scan318\(f,original\|\|m,moves/)
+ assert.match(html,/save318\(f,\[\.\.\.batch\.queue\.values\(\)\]/)
+ assert.match(html,/save318\(f,\[entry\],token,rev\)/)
+})
