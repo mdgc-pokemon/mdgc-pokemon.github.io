@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
-const api=Function('esc','pic','types',html.match(/const key=id=>[^\n]+/)[0]+'\n'+html.slice(html.indexOf('function inventory319'),html.indexOf('function vaultUI309('))+'return {inventory319,findCards319,mountVault319}')(String,()=>'<img>',()=>'' )
+const api=Function('esc','pic','types','preview3191',html.match(/const key=id=>[^\n]+/)[0]+'\n'+html.slice(html.indexOf('function inventory319'),html.indexOf('function vaultUI309('))+'return {inventory319,findCards319,mountVault319}')(String,()=>'<img>',()=>'',()=>'<img>' )
 const dex=[{id:'428m',n:'超級長耳兔',t:'一般',u:'格鬥',h:265},{id:'648_b',n:'美洛耶塔',t:'一般',h:300},{id:'002',n:'隱藏'},{id:'9',pending:true,n:'缺漏'}]
 const bag={cards:{'428m':3,'648_b':1,'2':1,'9':2,'10':0}}
 const rows=api.inventory319(bag,dex,new Set(['2']),{'428m':['二連踢','','真氣彈']})
