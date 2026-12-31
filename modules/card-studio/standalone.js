@@ -1,4 +1,4 @@
-import {openCardStudio} from './index.js?v=321'
+import {openCardStudio} from './index.js?v=3212'
 
 // Copy only fields used for card composition. No management or recognition APIs.
 export function studioRecords(rows=[],moves={},normalize=String){
