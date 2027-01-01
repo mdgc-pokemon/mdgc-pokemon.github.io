@@ -13,4 +13,4 @@ export function applyPalette(d,mode){
  if(mode!=='custom')d.color=typeColor(mode==='auto'?d.type1:mode)
  return d
 }
-export const radial=t=>['enhanced','rareEnhanced','origin'].includes(t)
+export const radial=t=>['rare','enhanced','rareEnhanced','origin'].includes(t)

@@ -29,7 +29,7 @@ test('white underlay then fill then frame, with centered gradient only on specia
   assert.deepEqual(calls[0],['fillRect','#fff',0,0,270,390])
   assert.equal(calls[1][0],'fillRect')
   assert.equal(calls[2][2],'frame')
-  assert.equal(radial(template),['enhanced','rareEnhanced','origin'].includes(template))
+  assert.equal(radial(template),['rare','enhanced','rareEnhanced','origin'].includes(template))
   if(radial(template))assert.deepEqual(gradients[0].slice(0,5),[135,195,0,135,195])
   else{assert.equal(gradients.length,0);assert.equal(calls[1][1],'#F8CBAD');assert.equal(calls[1].at(-1),246)}
  }

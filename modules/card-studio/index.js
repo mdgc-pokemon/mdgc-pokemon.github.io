@@ -1,6 +1,6 @@
-import {applyPalette,radial,samples} from './palette3213.js'
+import {applyPalette,radial,samples} from './palette3213.js?v=3214'
 import {templates,pairBatch,makeCardDraft,iconKey321,clampTransform,printPlan,printGridStyle,safeFileName,zipStore} from './core.js?v=3213';
-import {drawCard,ready,typeNames,cardTypes} from './render320.js?v=3213';
+import {drawCard,ready,typeNames,cardTypes} from './render320.js?v=3214';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
 const blobOf=(canvas,type)=>new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error('輸出失敗')),type,.96));
 async function readFile(file){if(!file||!['image/png','image/webp','image/jpeg'].includes(file.type)||file.size>8*1024*1024)throw Error('請選 PNG、WebP 或 JPEG，最多 8 MB');return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
