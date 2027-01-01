@@ -19,7 +19,7 @@ export async function openCardStudio(host){
  palette.append(new Option('自訂色號','custom'))
  function sync(){
   color.value=draft.color;hex.value=draft.color.toUpperCase();palette.value=draft.colorMode||'custom'
-  caption.textContent=radial(draft.template)?'中心白色，向外漸層至所選色':'角色區純色，招式區白底'
+  caption.textContent=draft.template==='rare'?'上方 60% 由中心向外漸層，下方白底':radial(draft.template)?'中心白色，向外漸層至所選色':'角色區純色，招式區白底'
  }
  function pick(mode){applyPalette(draft,mode);sync();preview()}
  palette.onchange=()=>pick(palette.value)

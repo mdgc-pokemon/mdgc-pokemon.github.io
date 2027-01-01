@@ -31,11 +31,8 @@ async function decode(src){
 function frame(c){
  const g=c.createLinearGradient(0,0,0,390)
  ;['#fff2ba','#ae7836','#f5db95','#95652b','#e7c076'].forEach((v,i)=>g.addColorStop(i/4,v))
- c.fillStyle=g;c.beginPath();c.rect(0,0,270,390);c.rect(6,6,258,329);c.fill('evenodd')
+ c.fillStyle=g;c.beginPath();c.rect(0,0,270,390);c.rect(6,6,258,329);c.rect(6,339,258,45);c.fill('evenodd')
  c.fillStyle='#34241a';c.beginPath();c.rect(6,6,258,329);c.rect(8,8,254,325);c.fill('evenodd')
- const band=c.createLinearGradient(0,338,0,385)
- band.addColorStop(0,'#4c2818');band.addColorStop(.55,'#81492d');band.addColorStop(1,'#59331e')
- c.fillStyle=band;c.fillRect(6,339,258,45)
  for(const x of [6,264])for(const y of [339,384]){
   c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x===6?13:-13),y);c.lineTo(x,y+(y===339?13:-13));c.fill()
  }
@@ -48,27 +45,20 @@ export async function drawCard(d,canvas,width=540,load=decode){
  c.scale(width/270,width/270);c.imageSmoothingQuality="high"
  c.fillStyle='#fff';c.fillRect(0,0,270,390)
  if(mega){
-  const bg=c.createRadialGradient(135,195,0,135,195,Math.hypot(135,195))
+  const height=d.template==='rare'?390*3/5:390,cy=height/2
+  const bg=c.createRadialGradient(135,cy,0,135,cy,Math.hypot(135,cy))
   bg.addColorStop(0,'#ffffff');bg.addColorStop(.12,'#ffffff');bg.addColorStop(1,d.color)
-  c.fillStyle=bg;c.fillRect(0,0,270,390)
+  c.fillStyle=bg;c.fillRect(0,0,270,height)
  }else{
   c.fillStyle=d.color;c.fillRect(0,0,270,three?222:246)
  }
- const bottom=three?218:238
+ const bottom=three?218:d.template==='rare'?230:238
  if(art){
   c.save();c.beginPath();c.rect(9,9,252,bottom);c.clip()
   c.translate(135+t.x*2.7,bottom/2-1+t.y*3.9);c.rotate(t.rotation*Math.PI/180)
   c.filter='brightness('+t.brightness+'%) contrast('+t.contrast+'%)'
   const scale=Math.min(235/art.width,(bottom-31)/art.height)*t.scale
   c.drawImage(art,-art.width*scale/2,-art.height*scale/2,art.width*scale,art.height*scale);c.restore()
- }
- if(border)c.drawImage(border,0,0,270,390)
- else{
-  frame(c)
-  for(const x of [7,263]){
-   c.beginPath();c.arc(x,7,19,0,Math.PI*2);c.strokeStyle='#452d20';c.lineWidth=5;c.stroke()
-   c.strokeStyle='#ebc780';c.lineWidth=2;c.stroke()
-  }
  }
  badges.forEach((img,i)=>c.drawImage(img,252-44*(badges.length-i),bottom-42,42,42))
  c.fillStyle='#11151b';c.font='600 19px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif';c.textAlign='left'
@@ -83,7 +73,20 @@ export async function drawCard(d,canvas,width=540,load=decode){
    c.closePath();c.fill()
   }
  })
+ if(!border){
+ const band=c.createLinearGradient(0,338,0,385)
+ band.addColorStop(0,'#4c2818');band.addColorStop(.55,'#81492d');band.addColorStop(1,'#59331e')
+ c.fillStyle=band;c.fillRect(6,339,258,45)
+ }
  c.fillStyle=nameColors[d.template];c.textAlign='center';c.textBaseline='middle';c.font='bold 25px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif'
  if(border){c.strokeStyle='#392316';c.lineWidth=2;c.strokeText(d.name,135,362,233)}
  c.fillText(d.name,135,362,233)
+ if(border)c.drawImage(border,0,0,270,390)
+ else{
+  frame(c)
+  for(const x of [7,263]){
+   c.beginPath();c.arc(x,7,19,0,Math.PI*2);c.strokeStyle='#452d20';c.lineWidth=5;c.stroke()
+   c.strokeStyle='#ebc780';c.lineWidth=2;c.stroke()
+  }
+ }
 }

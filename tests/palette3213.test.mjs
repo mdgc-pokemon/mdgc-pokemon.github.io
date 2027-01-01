@@ -28,9 +28,13 @@ test('white underlay then fill then frame, with centered gradient only on specia
   await drawCard({...makeCardDraft({type1:'火'}),template,border:'frame'}, {getContext:()=>ctx},540,async src=>src)
   assert.deepEqual(calls[0],['fillRect','#fff',0,0,270,390])
   assert.equal(calls[1][0],'fillRect')
-  assert.equal(calls[2][2],'frame')
+  assert.equal(calls.at(-1)[2],'frame')
   assert.equal(radial(template),['rare','enhanced','rareEnhanced','origin'].includes(template))
-  if(radial(template))assert.deepEqual(gradients[0].slice(0,5),[135,195,0,135,195])
+  if(radial(template)){
+   const h=template==='rare'?234:390
+   assert.deepEqual(calls[1].slice(2),[0,0,270,h])
+   assert.deepEqual(gradients[0],[135,h/2,0,135,h/2,Math.hypot(135,h/2)])
+  }
   else{assert.equal(gradients.length,0);assert.equal(calls[1][1],'#F8CBAD');assert.equal(calls[1].at(-1),246)}
  }
 })
