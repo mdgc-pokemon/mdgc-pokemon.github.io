@@ -1,4 +1,4 @@
-import {openCardStudio} from './index.js?v=3215'
+import {openCardStudio} from './index.js?v=3216'
 
 // Copy only fields used for card composition. No management or recognition APIs.
 export function studioRecords(rows=[],moves={},normalize=String){
@@ -10,7 +10,7 @@ export function studioRecords(rows=[],moves={},normalize=String){
  })
 }
 
-export async function launchStudio({scope,storage,records}){
+export async function launchStudio({scope,storage,records,originalURLs}){
  const dialog=document.createElement('dialog')
  dialog.id='cardStudio3211'
  dialog.setAttribute('aria-labelledby','studioTitle3211')
@@ -22,6 +22,6 @@ export async function launchStudio({scope,storage,records}){
   document.body.append(dialog)
   dialog.showModal()
  }
- try{await openCardStudio({scope,storage,records,dialog,show})}
+ try{await openCardStudio({scope,storage,records,originalURLs,dialog,show})}
  catch(error){dialog.remove();throw error}
 }

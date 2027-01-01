@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const src=readFileSync(new URL('../modules/card-studio/index.js',import.meta.url),'utf8')
-const build=Function('$','draft','busy','root','clampTransform','preview',src.slice(src.indexOf(" const canvas=$('scanvas')"),src.indexOf(' showQueue();controls();await preview()'))+';return setMoving')
+const build=Function('$','draft','busy','root','clampTransform','preview','previewArt',src.slice(src.indexOf(" const canvas=$('scanvas')"),src.indexOf(' showQueue();controls();await preview()'))+';return setMoving')
 test('preview scrolls by default, touch drag is opt-in and resets on card change',()=>{
  const draft={art:'sample',transform:{x:0,y:0}},toggle={setAttribute(){}}
  const canvas={setPointerCapture(){},getBoundingClientRect:()=>({width:100,height:200})}

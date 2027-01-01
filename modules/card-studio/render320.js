@@ -37,8 +37,9 @@ function frame(c){
   c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x===6?13:-13),y);c.lineTo(x,y+(y===339?13:-13));c.fill()
  }
 }
-export async function drawCard(d,canvas,width=540,load=decode){
- const [art,border,...badges]=await Promise.all([d.art,d.border,...cardTypes(d).map(t=>d.localTypes?.[t]||icons[t])].map(src=>src?load(src):null))
+export async function drawCard(d,canvas,width=540,load=decode,previewArt=null){
+ const [decoded,border,...badges]=await Promise.all([d.art,d.border,...cardTypes(d).map(t=>d.localTypes?.[t]||icons[t])].map(src=>src?load(src):null))
+ const art=previewArt||decoded
  canvas.width=width;canvas.height=width*13/9
  const c=canvas.getContext('2d'),t=clampTransform(d.transform),three=thirdMove(d)
  const mega=radial(d.template)
