@@ -1,5 +1,5 @@
 import {radial} from './palette3213.js?v=3214'
-import icons from './types320.js'
+import icons from './types320.js?v=3215'
 import {clampTransform,thirdMove,validateCard} from './core.js?v=3213'
 export const typeNames=Object.keys(icons)
 export const nameColors={basic:'#ffffff',enhanced:'#ffffff',rare:'#ffff32',rareEnhanced:'#ffff32',origin:'#ffff32',original:'#ff635e'}

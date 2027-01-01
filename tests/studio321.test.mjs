@@ -62,3 +62,21 @@ test('local high resolution type import maps Chinese and English names only',asy
  assert.equal(iconKey321('草.webp'),'草')
  assert.equal(iconKey321('other.png'),undefined)
 })
+test('all 18 studio icons retain full PNG resolution and transparency',()=>{
+ const sources=Object.values(icons)
+ assert.equal(new Set(sources).size,18)
+ for(const uri of sources){
+  const b=Buffer.from(uri.split(',')[1],'base64')
+  assert.equal(b.readUInt32BE(16),148)
+  assert.equal(b.readUInt32BE(20),148)
+  assert.ok([4,6].includes(b[25])||b.includes('tRNS'))
+ }
+})
+test('dual badges keep their size and order, allowing a local override',async()=>{
+ const draws=[],ctx=new Proxy({},{get:(o,k)=>o[k]||((...args)=>{
+  if(k==='drawImage')draws.push(args)
+  return {addColorStop(){}}
+ })})
+ await drawCard({...fixture(),localTypes:{水:'local'}},{getContext:()=>ctx},1620,async src=>({src,width:148,height:148}))
+ assert.deepEqual(draws.slice(-2).map(([img,...pos])=>[img.src===icons.電?'electric':img.src,...pos]),[['local',164,196,42,42],['electric',208,196,42,42]])
+})
