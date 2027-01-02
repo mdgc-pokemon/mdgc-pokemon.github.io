@@ -73,7 +73,7 @@ export async function drawCard(d,canvas,width=540,load=decode,previewArt=null){
  if(mega){
   const height=d.template==='rare'?390*3/5:390,cy=height/2
   const bg=c.createRadialGradient(135,cy,0,135,cy,Math.hypot(135,cy))
-  bg.addColorStop(0,'#ffffff');bg.addColorStop(.12,'#ffffff');bg.addColorStop(1,d.color)
+  bg.addColorStop(0,'#ffffff');bg.addColorStop(.12,'#ffffff');bg.addColorStop(1,d.template==='enhanced'&&d.type1==='一般'&&d.colorMode==='auto'?'#DCDCDC':d.color)
   c.fillStyle=bg;c.fillRect(0,0,270,height)
  }else{
   c.fillStyle=d.color;c.fillRect(0,0,270,colorHeight)

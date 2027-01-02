@@ -23,3 +23,17 @@ test('basic artwork centers visible pixels within the fill at all output sizes',
   assert.equal(-y0/h,template==='basic'?.75:.5)
  }
 })
+
+test('only automatic Normal Mega uses the deeper gray radial edge',async()=>{
+ for(const [template,type1,colorMode,expected] of [
+  ['enhanced','一般','auto','#DCDCDC'],['enhanced','一般','custom','#123456'],
+  ['enhanced','火','auto','#F8CBAD'],['rare','一般','auto','#F2F2F2']
+ ]){
+  const stops=[]
+  const ctx=new Proxy({createRadialGradient:()=>({addColorStop:(...args)=>stops.push(args)})},{get:(o,k)=>o[k]??(()=>{})})
+  const d={...makeCardDraft({type1}),template,colorMode,border:'frame'}
+  if(colorMode==='custom')d.color='#123456'
+  await drawCard(d,{getContext:()=>ctx},540,async src=>src)
+  assert.deepEqual(stops,[[0,'#ffffff'],[.12,'#ffffff'],[1,expected]])
+ }
+})
