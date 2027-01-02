@@ -28,6 +28,30 @@ async function decode(src){
  }
  return cache.get(src)
 }
+const centers=new WeakMap()
+// Measure once on a small copy. Always draw from the original resolution.
+function visibleCenter(art){
+ if(centers.has(art))return centers.get(art)
+ let center=[.5,.5]
+ try{
+  const probe=document.createElement('canvas')
+  const ratio=Math.min(1,512/Math.max(art.width,art.height))
+  const w=probe.width=Math.max(1,Math.round(art.width*ratio))
+  const h=probe.height=Math.max(1,Math.round(art.height*ratio))
+  const ctx=probe.getContext('2d')
+  ctx.drawImage(art,0,0,w,h)
+  const pixels=ctx.getImageData(0,0,w,h).data
+  let left=w,top=h,right=-1,bottom=-1
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(pixels[(y*w+x)*4+3]<16)continue
+   left=Math.min(left,x);right=Math.max(right,x)
+   top=Math.min(top,y);bottom=Math.max(bottom,y)
+  }
+  if(right>=left)center=[(left+right+1)/(2*w),(top+bottom+1)/(2*h)]
+ }catch{ /* Restricted preview images use the full image midpoint. */ }
+ centers.set(art,center)
+ return center
+}
 function frame(c){
  const g=c.createLinearGradient(0,0,0,390)
  ;['#fff2ba','#ae7836','#f5db95','#95652b','#e7c076'].forEach((v,i)=>g.addColorStop(i/4,v))
@@ -42,6 +66,7 @@ export async function drawCard(d,canvas,width=540,load=decode,previewArt=null){
  const art=previewArt||decoded
  canvas.width=width;canvas.height=width*13/9
  const c=canvas.getContext('2d'),t=clampTransform(d.transform),three=thirdMove(d)
+ const colorHeight=three?222:246
  const mega=radial(d.template)
  c.scale(width/270,width/270);c.imageSmoothingQuality="high"
  c.fillStyle='#fff';c.fillRect(0,0,270,390)
@@ -51,15 +76,18 @@ export async function drawCard(d,canvas,width=540,load=decode,previewArt=null){
   bg.addColorStop(0,'#ffffff');bg.addColorStop(.12,'#ffffff');bg.addColorStop(1,d.color)
   c.fillStyle=bg;c.fillRect(0,0,270,height)
  }else{
-  c.fillStyle=d.color;c.fillRect(0,0,270,three?222:246)
+  c.fillStyle=d.color;c.fillRect(0,0,270,colorHeight)
  }
  const bottom=three?218:d.template==='rare'?230:238
  if(art){
   c.save();c.beginPath();c.rect(9,9,252,bottom);c.clip()
-  c.translate(135+t.x*2.7,bottom/2-1+t.y*3.9);c.rotate(t.rotation*Math.PI/180)
+  const basic=d.template==='basic'
+  const [cx,cy]=basic?visibleCenter(art):[.5,.5]
+  const anchorY=basic?colorHeight/2:bottom/2-1
+  c.translate(135+t.x*2.7,anchorY+t.y*3.9);c.rotate(t.rotation*Math.PI/180)
   c.filter='brightness('+t.brightness+'%) contrast('+t.contrast+'%)'
   const scale=Math.min(235/art.width,(bottom-31)/art.height)*t.scale
-  c.drawImage(art,-art.width*scale/2,-art.height*scale/2,art.width*scale,art.height*scale);c.restore()
+  c.drawImage(art,-art.width*scale*cx,-art.height*scale*cy,art.width*scale,art.height*scale);c.restore()
  }
  badges.forEach((img,i)=>c.drawImage(img,252-44*(badges.length-i),bottom-42,42,42))
  c.fillStyle='#11151b';c.font='600 19px "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", sans-serif';c.textAlign='left'
